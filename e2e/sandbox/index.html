@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <meta property="og:title" content="Sandbox OG Title" />
+    <title>SQA Hub QA Sandbox</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #ffffff;
+        color: #111827;
+        margin: 24px;
+      }
+      .low-contrast {
+        color: #b4b4b4;
+        background: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="sandbox-title">SQA Hub QA Sandbox</h1>
+      <h3 id="skipped-heading">Skipped Heading Level</h3>
+    </header>
+
+    <section>
+      <p class="low-contrast">Low contrast accessibility defect sample text</p>
+      <img id="broken-img" src="/missing-image.png" />
+      <a id="dead-link" href="/dead-link">Broken Link Target</a>
+    </section>
+
+    <form id="sandbox-form" style="margin-top: 20px; display: grid; gap: 10px; max-width: 420px;">
+      <label for="field-name">Full Name</label>
+      <input id="field-name" name="fullname" type="text" data-testid="input-fullname" placeholder="Full Name" />
+
+      <label for="field-email">Email</label>
+      <input id="field-email" name="email" type="email" data-testid="input-email" placeholder="Email address" />
+
+      <label for="field-phone">Phone</label>
+      <input id="field-phone" name="phone" type="tel" data-testid="input-phone" placeholder="017XXXXXXXX" />
+
+      <input id="unlabeled-note" name="note" type="text" placeholder="Unlabeled note field" />
+
+      <button id="submit-btn" type="button" data-cy="btn-submit">Submit Form</button>
+    </form>
+
+    <section style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px;">
+      <button id="btn-fetch-profile" data-testid="btn-fetch-profile" type="button">Fetch Profile</button>
+      <button id="btn-xhr-orders" data-testid="btn-xhr-orders" type="button">XHR Orders</button>
+      <button id="btn-fetch-500" data-testid="btn-fetch-500" type="button">Fetch 500</button>
+      <button id="btn-trigger-error" data-testid="btn-trigger-error" type="button">Trigger Console Error</button>
+      <button id="btn-graphql-call" data-testid="btn-graphql-call" type="button">GraphQL Query</button>
+      <button id="btn-sse-connect" data-testid="btn-sse-connect" type="button">Connect SSE</button>
+      <button id="btn-analytics-push" data-testid="btn-analytics-push" type="button">Push Analytics</button>
+      <button id="btn-read-spoof" data-testid="btn-read-spoof" type="button">Read Date &amp; Geo</button>
+    </section>
+
+    <pre id="api-result" data-testid="api-result"></pre>
+    <pre id="spoof-result" data-testid="spoof-result"></pre>
+
+    <section id="phase4-checkout-section" style="margin-top: 20px; padding: 12px; border: 1px solid #cbd5e1; color: #111827;">
+      <p>Support email: qa.support@example.com</p>
+      <div style="display: grid; gap: 6px; max-width: 320px; margin-bottom: 10px;">
+        <label for="cc-number">Card Number</label>
+        <input id="cc-number" name="cardnumber" autocomplete="cc-number" placeholder="Card Number" data-testid="cc-number-input" />
+        <label for="cc-exp">Card Expiry</label>
+        <input id="cc-exp" name="cc-exp" autocomplete="cc-exp" placeholder="MM/YY" data-testid="cc-exp-input" />
+        <label for="cc-cvv">Card CVV</label>
+        <input id="cc-cvv" name="cvc" autocomplete="cc-csc" placeholder="CVV" data-testid="cc-cvv-input" />
+        <label for="otp-code">One-Time Passcode</label>
+        <input id="otp-code" name="otp" autocomplete="one-time-code" placeholder="6-digit OTP" data-testid="otp-code-input" />
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <button id="dead-click-btn" data-testid="dead-click-btn" type="button" style="min-height: 44px;">Dead Action Button</button>
+        <button id="btn-test-media" data-testid="btn-test-media" type="button" style="min-height: 44px;">Test Webcam Stream</button>
+        <button id="btn-toggle-overflow" data-testid="btn-toggle-overflow" type="button" style="min-height: 44px;">Toggle Overflow Box</button>
+        <button id="btn-set-ga-cookie" data-testid="btn-set-ga-cookie" type="button" style="min-height: 44px;">Set Tracker Cookie</button>
+      </div>
+      <div id="overflow-x-widget" data-testid="overflow-x-widget" style="display:none; width:2400px; height:24px; background:#fecaca;">Intentional Overflow Widget</div>
+      <pre id="media-result" data-testid="media-result"></pre>
+      <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px;">
+        <button id="btn-ws-mock-test" data-testid="btn-ws-mock-test" type="button" style="min-height: 44px;">Connect Mock WebSocket</button>
+        <button id="btn-inject-p5-defects" data-testid="btn-inject-p5-defects" type="button" style="min-height: 44px;">Inject Phase 5 Test State</button>
+      </div>
+      <div id="p5-defect-box" style="display:none; margin-top:8px; padding:12px; background:#fef08a;">
+        <span id="p5-i18n-text">auth.login.missing_key | NaN</span>
+        <div id="p5-clickable-div" onclick="void 0" style="cursor:pointer; display:inline-block; margin-left:8px;">Fake Clickable Div</div>
+        <button id="p5-no-ring-btn" type="button" style="outline:none; box-shadow:none; min-height:44px; margin-left:8px;">No Outline Button</button>
+      </div>
+      <pre id="ws-mock-result" data-testid="ws-mock-result"></pre>
+    </section>
+
+    <div id="demo-shadow-host" style="margin-top: 12px; padding: 8px; border: 1px solid #cbd5e1;"></div>
+    <iframe id="demo-iframe" src="/iframe-child.html" style="width: 240px; height: 60px; border: 1px solid #cbd5e1; margin-top: 12px;"></iframe>
+
+    <script>
+      localStorage.setItem(
+        'qa_demo_jwt',
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0ZXJfMSIsInJvbGUiOiJzcWFfbGVhZCIsImV4cCI6NDEwMjQ0NDgwMH0.sig'
+      );
+      localStorage.setItem('qa_leaked_stripe_key', 'sk_test_51SandboxLeakCheck9988');
+
+      const shadowHost = document.getElementById('demo-shadow-host');
+      const shadowRoot = shadowHost.attachShadow({ mode: 'open' });
+      shadowRoot.innerHTML = '<span style="font-size:12px;">Open Shadow DOM Node</span>';
+
+      document.getElementById('btn-fetch-profile').addEventListener('click', async () => {
+        const res = await fetch('/api/profile');
+        const text = await res.text();
+        document.getElementById('api-result').textContent = JSON.stringify({
+          status: res.status,
+          body: text
+        });
+      });
+
+      document.getElementById('btn-xhr-orders').addEventListener('click', () => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/orders');
+        xhr.onload = () => {
+          document.getElementById('api-result').textContent = JSON.stringify({
+            status: xhr.status,
+            body: xhr.responseText
+          });
+        };
+        xhr.send();
+      });
+
+      document.getElementById('btn-fetch-500').addEventListener('click', async () => {
+        const res = await fetch('/api/fail-500');
+        document.getElementById('api-result').textContent = JSON.stringify({
+          status: res.status,
+          body: await res.text()
+        });
+      });
+
+      document.getElementById('btn-trigger-error').addEventListener('click', () => {
+        console.error('Intentional QA Sandbox Error');
+      });
+
+      document.getElementById('btn-graphql-call').addEventListener('click', async () => {
+        const res = await fetch('/api/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operationName: 'GetUserProfile',
+            query: 'query GetUserProfile($id: ID!) { user(id: $id) { id name } }',
+            variables: { id: '42' }
+          })
+        });
+        document.getElementById('api-result').textContent = await res.text();
+      });
+
+      document.getElementById('btn-sse-connect').addEventListener('click', () => {
+        const es = new EventSource('/api/events-sse');
+        es.onmessage = (ev) => {
+          document.getElementById('api-result').textContent = ev.data;
+          es.close();
+        };
+      });
+
+      document.getElementById('btn-analytics-push').addEventListener('click', () => {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'begin_checkout', currency: 'BDT', value: 499 });
+      });
+
+      document.getElementById('btn-read-spoof').addEventListener('click', () => {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const iso = new Date().toISOString();
+        navigator.geolocation.getCurrentPosition((pos) => {
+          document.getElementById('spoof-result').textContent = JSON.stringify({
+            iso,
+            tz,
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          });
+        });
+      });
+
+      document.getElementById('btn-test-media').addEventListener('click', async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          const vTracks = stream.getVideoTracks();
+          const aTracks = stream.getAudioTracks();
+          document.getElementById('media-result').textContent = JSON.stringify({
+            videoTracks: vTracks.length,
+            audioTracks: aTracks.length,
+            label: vTracks[0]?.label || 'canvas'
+          });
+          stream.getTracks().forEach((t) => t.stop());
+        } catch (err) {
+          document.getElementById('media-result').textContent = 'ERR: ' + String(err);
+        }
+      });
+
+      document.getElementById('btn-toggle-overflow').addEventListener('click', () => {
+        const el = document.getElementById('overflow-x-widget');
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      });
+
+      document.getElementById('btn-set-ga-cookie').addEventListener('click', () => {
+        document.cookie = '_ga=GA1.2.987654.321; path=/';
+      });
+
+      document.getElementById('btn-ws-mock-test').addEventListener('click', () => {
+        const out = document.getElementById('ws-mock-result');
+        const ws = new WebSocket('ws://127.0.0.1:4173/ws-mock-demo');
+        ws.onopen = () => {
+          ws.send('ping-ws');
+        };
+        ws.onmessage = (ev) => {
+          out.textContent = String(ev.data);
+        };
+      });
+
+      document.getElementById('btn-inject-p5-defects').addEventListener('click', () => {
+        const box = document.getElementById('p5-defect-box');
+        box.style.display = 'block';
+        const sec = document.getElementById('phase4-checkout-section');
+        if (sec) sec.style.background = '#fef08a';
+        document.cookie = '_qa_bloat=' + 'x'.repeat(650) + '; path=/';
+        if (window.indexedDB) {
+          try {
+            const req = indexedDB.open('sqa_hub_p5_db', 1);
+            req.onupgradeneeded = () => {
+              if (!req.result.objectStoreNames.contains('items')) {
+                req.result.createObjectStore('items');
+              }
+            };
+          } catch {}
+        }
+      });
+    </script>
+  </body>
+</html>

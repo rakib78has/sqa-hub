@@ -1,0 +1,6 @@
+{
+  "manifest_version": 3,
+  "name": "Dummy Companion Extension",
+  "version": "0.1.0",
+  "description": "Minimal companion extension for verifying SQA Hub extension manager."
+}

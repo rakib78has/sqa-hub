@@ -1,0 +1,118 @@
+name: SQA Hub CI/CD
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  quality-and-build:
+    name: Typecheck, Unit Tests & Extension Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest unit & component tests
+        run: npm test
+
+      - name: Build production MV3 extension
+        run: npm run build
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqa-hub-dist
+          path: dist/
+          retention-days: 7
+
+  playwright-e2e:
+    name: Playwright POM E2E Suite
+    needs: quality-and-build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download built dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sqa-hub-dist
+          path: dist/
+
+      - name: Install Playwright Chromium & OS dependencies
+        run: npx playwright install chromium --with-deps
+
+      - name: Run Playwright Smoke Tests (PR)
+        if: github.event_name == 'pull_request'
+        run: npm run test:smoke
+        env:
+          CI: true
+
+      - name: Run Full Playwright POM Regression Suite
+        if: github.event_name != 'pull_request'
+        run: npm run test:e2e
+        env:
+          CI: true
+
+      - name: Upload Playwright HTML Report & Failure Traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  package-release:
+    name: Package Extension ZIP Release
+    needs: [quality-and-build, playwright-e2e]
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download built dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sqa-hub-dist
+          path: dist/
+
+      - name: Create SQA Hub ZIP package
+        run: |
+          VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('dist/manifest.json','utf8')).version)")
+          mkdir -p release
+          (cd dist && zip -r "../release/sqa-hub-v${VERSION}.zip" .)
+
+      - name: Upload release ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqa-hub-release-zip
+          path: release/*.zip
+          retention-days: 30
