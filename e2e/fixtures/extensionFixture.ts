@@ -27,9 +27,11 @@ export const test = base.extend<ExtensionFixtures>({
   // eslint-disable-next-line no-empty-pattern
   context: async ({}, use) => {
     const userDataDir = mkdtempSync(join(tmpdir(), 'sqa-hub-e2e-'));
+    const headed = process.env.SQA_E2E_HEADED === '1';
     const context = await chromium.launchPersistentContext(userDataDir, {
       channel: 'chromium',
-      headless: true,
+      headless: !headed,
+      slowMo: headed ? 150 : 0,
       args: [
         `--disable-extensions-except=${distPath},${dummyExtPath}`,
         `--load-extension=${distPath},${dummyExtPath}`

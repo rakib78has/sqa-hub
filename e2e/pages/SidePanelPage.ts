@@ -34,8 +34,7 @@ export class SidePanelPage extends BaseExtensionPage {
   }
 
   async runPageAudit(): Promise<void> {
-    await this.switchTab('tools');
-    await this.page.getByTestId('run-page-audit-btn').click();
+    await this.page.getByTestId('sidepanel-header-scan-btn').click();
     await expect(this.page.getByTestId('audit-results-box')).toBeVisible();
   }
 
