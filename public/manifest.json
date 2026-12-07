@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SQA Hub",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "All-in-one modular SQA toolkit with toggleable QA modules, DevTools inspector, API mocker, custom script adder, and extension manager.",
   "icons": {
     "16": "icons/icon16.png",

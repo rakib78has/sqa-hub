@@ -1,6 +1,6 @@
 {
   "name": "sqa-hub",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "SQA Hub — All-in-one modular Chrome & Edge Manifest V3 toolkit for SQA engineers.",

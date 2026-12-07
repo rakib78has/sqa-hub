@@ -163,6 +163,7 @@ export const App: React.FC = () => {
 
   const handleRunAudit = async () => {
     setScanning(true);
+    setTab('tools');
     try {
       const report = await sendBgMessage<PageAuditReport>({
         type: 'RUN_PAGE_AUDIT',
@@ -281,16 +282,29 @@ export const App: React.FC = () => {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          data-testid="sidepanel-cmd-palette-btn"
-          onClick={() => setPaletteOpen(true)}
-          title="Command Palette (Ctrl+Shift+K)"
-          className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1 cursor-pointer"
-        >
-          <Command className="w-3.5 h-3.5 text-sky-400" />
-          Cmd+K
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-testid="sidepanel-header-scan-btn"
+            onClick={() => void handleRunAudit()}
+            disabled={scanning}
+            title="Run broken asset and accessibility scan"
+            className="px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white border border-purple-500/50 flex items-center gap-1 cursor-pointer"
+          >
+            <ScanSearch className="w-3.5 h-3.5" />
+            {scanning ? 'Scanning...' : 'Scan'}
+          </button>
+          <button
+            type="button"
+            data-testid="sidepanel-cmd-palette-btn"
+            onClick={() => setPaletteOpen(true)}
+            title="Command Palette (Ctrl+Shift+K)"
+            className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1 cursor-pointer"
+          >
+            <Command className="w-3.5 h-3.5 text-sky-400" />
+            Cmd+K
+          </button>
+        </div>
       </header>
 
       {/* Navigation Tabs */}
