@@ -23,6 +23,14 @@ export class ShadowOverlay {
     return this.host.locator('[data-sqa-locator-unique="true"]');
   }
 
+  get locatorFooter(): Locator {
+    return this.host.locator('[data-sqa-locator-footer="true"]');
+  }
+
+  get locatorUnlockBtn(): Locator {
+    return this.host.locator('[data-sqa-locator-unlock="true"]');
+  }
+
   get testIdPresentBadges(): Locator {
     return this.host.locator('[data-sqa-testid-badge="present"]');
   }

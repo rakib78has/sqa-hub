@@ -5,6 +5,7 @@ export class LocatorOverlayController {
   private locatorEnabled = false;
   private testIdEnabled = false;
   private locked = false;
+  private lastTarget: Element | null = null;
 
   private hoverBox: HTMLDivElement | null = null;
   private tooltipCard: HTMLDivElement | null = null;
@@ -72,18 +73,23 @@ export class LocatorOverlayController {
         pointerEvents: 'auto'
       });
       this.tooltipCard.innerHTML =
-        '<div style="color:#38bdf8;font-weight:700;margin-bottom:4px;">SQA Hub Locator Inspector</div><div style="color:#94a3b8;">Hover any element. Alt+Click to freeze/copy.</div>';
+        '<div style="color:#38bdf8;font-weight:700;margin-bottom:4px;">SQA Hub Locator Inspector</div><div style="color:#94a3b8;">Hover any element. Alt+Click or use Lock to freeze/copy.</div>';
       this.shadowRoot.appendChild(this.tooltipCard);
     }
 
     document.addEventListener('mousemove', this.onMouseMove, true);
+    document.addEventListener('mousedown', this.onAltMouseDown, true);
     document.addEventListener('click', this.onAltClick, true);
+    document.addEventListener('keydown', this.onKeyDown, true);
   }
 
   private unmountLocator(): void {
     document.removeEventListener('mousemove', this.onMouseMove, true);
+    document.removeEventListener('mousedown', this.onAltMouseDown, true);
     document.removeEventListener('click', this.onAltClick, true);
+    document.removeEventListener('keydown', this.onKeyDown, true);
     this.locked = false;
+    this.lastTarget = null;
     this.hoverBox?.remove();
     this.tooltipCard?.remove();
     this.hoverBox = null;
@@ -98,6 +104,14 @@ export class LocatorOverlayController {
     this.inspectElement(target);
   };
 
+  private onAltMouseDown = (ev: MouseEvent): void => {
+    if (!this.locatorEnabled || !ev.altKey) return;
+    const target = ev.target as Element | null;
+    if (!target || target.closest('#sqa-hub-shadow-root')) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  };
+
   private onAltClick = (ev: MouseEvent): void => {
     if (!this.locatorEnabled || !ev.altKey) return;
     const target = ev.target as Element | null;
@@ -108,20 +122,47 @@ export class LocatorOverlayController {
     this.inspectElement(target);
   };
 
+  private onKeyDown = (ev: KeyboardEvent): void => {
+    if (!this.locatorEnabled || !this.locked || ev.key !== 'Escape') return;
+    ev.preventDefault();
+    this.unlockLocator();
+  };
+
+  private unlockLocator(): void {
+    this.locked = false;
+    if (this.lastTarget && this.lastTarget.isConnected) {
+      this.inspectElement(this.lastTarget);
+    }
+  }
+
+  private lockLocator(): void {
+    if (!this.lastTarget || !this.lastTarget.isConnected) return;
+    this.locked = true;
+    this.inspectElement(this.lastTarget);
+  }
+
   private inspectElement(target: Element): void {
+    this.lastTarget = target;
     const rect = target.getBoundingClientRect();
+    const borderColor = this.locked ? '#f59e0b' : '#38bdf8';
+    const boxBg = this.locked ? 'rgba(245, 158, 11, 0.14)' : 'rgba(56, 189, 248, 0.12)';
+
     if (this.hoverBox) {
       Object.assign(this.hoverBox.style, {
         display: 'block',
         left: `${rect.left}px`,
         top: `${rect.top}px`,
         width: `${rect.width}px`,
-        height: `${rect.height}px`
+        height: `${rect.height}px`,
+        border: `2px solid ${borderColor}`,
+        backgroundColor: boxBg
       });
     }
 
     const res = generateLocators(target, document);
     if (!this.tooltipCard) return;
+
+    this.tooltipCard.style.borderColor = borderColor;
 
     const uniqColor = res.matchCount === 1 ? '#22c55e' : '#f59e0b';
     this.tooltipCard.innerHTML = '';
@@ -130,7 +171,7 @@ export class LocatorOverlayController {
     header.style.cssText =
       'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;';
     const title = document.createElement('span');
-    title.style.cssText = 'color:#38bdf8;font-weight:700;';
+    title.style.cssText = `color:${borderColor};font-weight:700;`;
     title.textContent = `<${res.tagName}> ${this.locked ? '[LOCKED]' : ''}`;
     const badge = document.createElement('span');
     badge.setAttribute('data-sqa-locator-unique', 'true');
@@ -169,6 +210,36 @@ export class LocatorOverlayController {
       row.append(text, btn);
       this.tooltipCard.appendChild(row);
     }
+
+    const footer = document.createElement('div');
+    footer.setAttribute('data-sqa-locator-footer', 'true');
+    footer.style.cssText =
+      'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid #1e293b;font-size:11px;color:#94a3b8;';
+    const hint = document.createElement('span');
+    hint.textContent = this.locked
+      ? 'Locked • Alt+Click or Esc to unlock'
+      : 'Alt+Click or Lock to freeze/copy';
+    footer.appendChild(hint);
+
+    if (this.locked) {
+      const unlockBtn = document.createElement('button');
+      unlockBtn.setAttribute('data-sqa-locator-unlock', 'true');
+      unlockBtn.textContent = 'Unlock';
+      unlockBtn.style.cssText =
+        'background:#f59e0b;color:#0f172a;font-weight:700;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:11px;';
+      unlockBtn.addEventListener('click', () => this.unlockLocator());
+      footer.appendChild(unlockBtn);
+    } else if (this.lastTarget?.isConnected) {
+      const lockBtn = document.createElement('button');
+      lockBtn.setAttribute('data-sqa-locator-lock', 'true');
+      lockBtn.textContent = 'Lock';
+      lockBtn.style.cssText =
+        'background:#38bdf8;color:#0f172a;font-weight:700;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:11px;';
+      lockBtn.addEventListener('click', () => this.lockLocator());
+      footer.appendChild(lockBtn);
+    }
+
+    this.tooltipCard.appendChild(footer);
   }
 
   private renderTestIdHighlights(): void {

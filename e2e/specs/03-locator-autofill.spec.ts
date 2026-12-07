@@ -15,6 +15,18 @@ test.describe('Smart Locator, Test-ID & Form Autofill @regression', () => {
     await sandboxPage.hoverElement('#field-email');
     await expect(sandboxPage.overlay.playwrightText).toContainText("getByTestId('input-email')");
     await expect(sandboxPage.overlay.uniqueBadge).toContainText('1 of 1');
+    await expect(sandboxPage.overlay.locatorFooter).toContainText('Alt+Click');
+
+    // Alt+Click locks selector even when hovering another element, Unlock restores live hover
+    await sandboxPage.page.locator('#field-email').click({ modifiers: ['Alt'] });
+    await expect(sandboxPage.overlay.locatorCard).toContainText('[LOCKED]');
+    await sandboxPage.hoverElement('#field-name');
+    await expect(sandboxPage.overlay.playwrightText).toContainText("getByTestId('input-email')");
+
+    await sandboxPage.overlay.locatorUnlockBtn.click();
+    await expect(sandboxPage.overlay.locatorCard).not.toContainText('[LOCKED]');
+    await sandboxPage.hoverElement('#field-name');
+    await expect(sandboxPage.overlay.playwrightText).toContainText("getByTestId('input-fullname')");
 
     await expect(sandboxPage.overlay.testIdPresentBadges.first()).toBeVisible();
     await expect(sandboxPage.overlay.testIdMissingBadges.first()).toBeVisible();

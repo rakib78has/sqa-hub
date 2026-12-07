@@ -51,7 +51,7 @@ export function buildHarArchive(logs: CapturedNetworkLog[], pageUrl = 'about:bla
     {
       log: {
         version: '1.2',
-        creator: { name: 'SQA Hub', version: '1.0.0' },
+        creator: { name: 'SQA Hub', version: '1.0.1' },
         pages: [
           {
             startedDateTime: new Date().toISOString(),
