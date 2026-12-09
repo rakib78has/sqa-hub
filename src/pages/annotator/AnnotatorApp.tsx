@@ -4,8 +4,7 @@ import type { BugReportContext, TrackerProvider, TrackerPushResult } from '../..
 import { SCREENSHOT_SESSION_KEY } from '../../shared/storage/hubStorage';
 import { sendBgMessage } from '../../shared/messaging/bridge';
 import { formatBugReportJira, formatBugReportMarkdown } from '../../shared/utils/curlAndJwt';
-
-type AnnotatorTool = 'rect' | 'arrow' | 'pen' | 'blur' | 'text';
+import { TID, type AnnotatorTool } from '../../shared/testids';
 
 interface DrawAction {
   tool: AnnotatorTool;
@@ -290,7 +289,7 @@ export const AnnotatorApp: React.FC = () => {
             <button
               key={t}
               type="button"
-              data-testid={`annotator-tool-${t}`}
+              data-testid={TID.annotator.tool(t)}
               onClick={() => setTool(t)}
               className={`px-3 py-1.5 rounded-lg capitalize border cursor-pointer ${
                 tool === t
@@ -310,7 +309,7 @@ export const AnnotatorApp: React.FC = () => {
           />
           <button
             type="button"
-            data-testid="annotator-undo-btn"
+            data-testid={TID.annotator.undoBtn}
             onClick={() => setActions((prev) => prev.slice(0, -1))}
             className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1 cursor-pointer"
           >
@@ -348,7 +347,7 @@ export const AnnotatorApp: React.FC = () => {
 
       {toast && (
         <div
-          data-testid="annotator-toast"
+          data-testid={TID.annotator.toast}
           className="mx-4 mt-3 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs"
         >
           {toast}
@@ -361,7 +360,7 @@ export const AnnotatorApp: React.FC = () => {
             ref={canvasRef}
             width={960}
             height={540}
-            data-testid="annotator-canvas"
+            data-testid={TID.annotator.canvas}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
@@ -375,7 +374,7 @@ export const AnnotatorApp: React.FC = () => {
               <h2 className="text-sm font-bold">Auto Bug Context</h2>
               <button
                 type="button"
-                data-testid="annotator-ai-polish-btn"
+                data-testid={TID.annotator.aiPolishBtn}
                 onClick={() => void handleAiPolish()}
                 className="px-2.5 py-1 rounded bg-purple-600/20 border border-purple-500/40 text-purple-300 flex items-center gap-1 cursor-pointer"
               >
@@ -384,7 +383,7 @@ export const AnnotatorApp: React.FC = () => {
               </button>
             </div>
             <pre
-              data-testid="annotator-bug-markdown"
+              data-testid={TID.annotator.bugMarkdown}
               className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono whitespace-pre-wrap break-all max-h-[280px] overflow-y-auto"
             >
               {bugMarkdown}
@@ -395,7 +394,7 @@ export const AnnotatorApp: React.FC = () => {
               <div className="font-semibold text-slate-200">1-Click Tracker Push</div>
               <input
                 type="text"
-                data-testid="annotator-bug-title-input"
+                data-testid={TID.annotator.bugTitleInput}
                 value={bugTitle}
                 onChange={(e) => setBugTitle(e.target.value)}
                 placeholder="Ticket / Card Title"
@@ -403,7 +402,7 @@ export const AnnotatorApp: React.FC = () => {
               />
               <div className="flex gap-1.5">
                 <select
-                  data-testid="annotator-tracker-select"
+                  data-testid={TID.annotator.trackerSelect}
                   value={trackerProvider}
                   onChange={(e) => setTrackerProvider(e.target.value as TrackerProvider)}
                   className="px-2 py-1.5 rounded bg-slate-900 border border-slate-700 capitalize"
@@ -415,7 +414,7 @@ export const AnnotatorApp: React.FC = () => {
                 </select>
                 <button
                   type="button"
-                  data-testid="annotator-push-tracker-btn"
+                  data-testid={TID.annotator.pushTrackerBtn}
                   disabled={pushing}
                   onClick={() => void handlePushToTracker()}
                   className="flex-1 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-medium flex items-center justify-center gap-1 cursor-pointer"

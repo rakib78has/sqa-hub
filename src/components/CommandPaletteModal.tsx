@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Command, Search, X } from 'lucide-react';
 import { BUILT_IN_MODULES } from '../shared/registry/builtInModules';
 import type { BuiltInModuleId, HubState } from '../shared/types/module';
+import { TID } from '../shared/testids';
 
 export interface CommandPaletteQuickAction {
   id: string;
@@ -114,7 +115,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     <div
       role="dialog"
       aria-label="SQA Hub Command Palette"
-      data-testid="command-palette-modal"
+      data-testid={TID.commandPalette.modal}
       className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start justify-center pt-10 px-3"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -127,7 +128,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           <input
             ref={inputRef}
             type="text"
-            data-testid="command-palette-input"
+            data-testid={TID.commandPalette.input}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -138,7 +139,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           />
           <button
             type="button"
-            data-testid="command-palette-close-btn"
+            data-testid={TID.commandPalette.closeBtn}
             onClick={onClose}
             className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 cursor-pointer"
           >
@@ -163,7 +164,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   type="button"
                   data-testid={
                     item.kind === 'module'
-                      ? `cmd-item-${item.module.id}`
+                      ? TID.commandPalette.item(item.module.id)
                       : `cmd-action-${item.action.id}`
                   }
                   onMouseEnter={() => setActiveIdx(idx)}

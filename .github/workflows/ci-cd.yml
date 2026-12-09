@@ -29,6 +29,9 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
 
+      - name: ESLint (e2e POM rules + test-id contract)
+        run: npm run lint
+
       - name: Run Vitest unit & component tests
         run: npm test
 

@@ -1,5 +1,6 @@
 import type { DomBoundaryInfo, RecordedAction } from '../../shared/types/module';
 import { computeCssSelector, generateLocators } from '../../shared/utils/selectorEngine';
+import { overlayAttr } from '../../shared/testids';
 
 export function scanDomBoundaries(doc: Document = document): DomBoundaryInfo {
   const boundaries: DomBoundaryInfo['boundaries'] = [];
@@ -67,7 +68,7 @@ export class AutomationEnhancerController {
   private mountRecorder(): void {
     if (!this.recorderBadge) {
       this.recorderBadge = document.createElement('div');
-      this.recorderBadge.setAttribute('data-sqa-recorder-badge', 'true');
+      this.recorderBadge.setAttribute(overlayAttr.recorderBadge, 'true');
       Object.assign(this.recorderBadge.style, {
         position: 'fixed',
         top: '12px',
@@ -161,7 +162,7 @@ export class AutomationEnhancerController {
         if (rect.width === 0 || rect.height === 0) continue;
 
         const box = document.createElement('div');
-        box.setAttribute('data-sqa-boundary-badge', item.kind);
+        box.setAttribute(overlayAttr.boundaryBadge, item.kind);
         const color = item.kind === 'iframe' ? '#06b6d4' : '#ec4899';
         Object.assign(box.style, {
           position: 'fixed',

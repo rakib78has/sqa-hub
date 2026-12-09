@@ -3,6 +3,7 @@ import { Download, Square, Video } from 'lucide-react';
 import type { BugReportContext } from '../../shared/types/module';
 import { sendBgMessage } from '../../shared/messaging/bridge';
 import { formatBugReportMarkdown } from '../../shared/utils/curlAndJwt';
+import { TID } from '../../shared/testids';
 
 export const RecorderApp: React.FC = () => {
   const [recording, setRecording] = useState(false);
@@ -116,7 +117,7 @@ export const RecorderApp: React.FC = () => {
           {!recording ? (
             <button
               type="button"
-              data-testid="recorder-start-btn"
+              data-testid={TID.recorder.startBtn}
               onClick={() => void startRecording()}
               className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium flex items-center gap-1.5 cursor-pointer"
             >

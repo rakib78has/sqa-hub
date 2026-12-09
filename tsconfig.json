@@ -15,7 +15,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["chrome", "node", "vitest/globals"]
+    "types": ["chrome", "node", "vitest/globals"],
+    "paths": {
+      "@app/*": ["./src/*"],
+      "@e2e/*": ["./e2e/*"]
+    }
   },
   "include": ["src", "tests", "e2e"]
 }

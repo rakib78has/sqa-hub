@@ -8,6 +8,7 @@ import {
   formatRecordedPlaywright
 } from '../shared/utils/actionRecorder';
 import { ToggleSwitch } from './ToggleSwitch';
+import { TID } from '../shared/testids';
 
 interface Props {
   state: HubState;
@@ -82,7 +83,7 @@ export const Phase2VisualAndAutoPanel: React.FC<Props> = ({
             checked={Boolean(state.modules['style-inspector']?.enabled)}
             onChange={() => void toggleModuleEnabled('style-inspector').then(onStateChange)}
             label="Style Inspector"
-            testId="sp-toggle-style-inspector"
+            testId={TID.sidepanel.moduleToggle('style-inspector')}
           />
         </div>
 
@@ -92,14 +93,14 @@ export const Phase2VisualAndAutoPanel: React.FC<Props> = ({
             checked={Boolean(state.modules['pseudo-l10n']?.enabled)}
             onChange={() => void toggleModuleEnabled('pseudo-l10n').then(onStateChange)}
             label="Pseudo-L10n Master"
-            testId="sp-toggle-pseudo-l10n"
+            testId={TID.sidepanel.moduleToggle('pseudo-l10n')}
           />
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
           <button
             type="button"
-            data-testid="pseudo-expand-btn"
+            data-testid={TID.sidepanel.visualAuto.pseudoExpandBtn}
             onClick={() => void updatePseudo({ expandText: !state.pseudoL10n.expandText })}
             className={`py-1.5 rounded-lg border cursor-pointer ${
               state.pseudoL10n.expandText
@@ -111,7 +112,7 @@ export const Phase2VisualAndAutoPanel: React.FC<Props> = ({
           </button>
           <button
             type="button"
-            data-testid="pseudo-rtl-btn"
+            data-testid={TID.sidepanel.visualAuto.pseudoRtlBtn}
             onClick={() => void updatePseudo({ rtl: !state.pseudoL10n.rtl })}
             className={`py-1.5 rounded-lg border cursor-pointer ${
               state.pseudoL10n.rtl
@@ -132,7 +133,7 @@ export const Phase2VisualAndAutoPanel: React.FC<Props> = ({
             checked={Boolean(state.modules['design-overlay']?.enabled)}
             onChange={() => void toggleModuleEnabled('design-overlay').then(onStateChange)}
             label="Design Overlay"
-            testId="sp-toggle-design-overlay"
+            testId={TID.sidepanel.moduleToggle('design-overlay')}
           />
         </div>
         <input
@@ -197,7 +198,7 @@ export const Phase2VisualAndAutoPanel: React.FC<Props> = ({
             checked={Boolean(state.modules['action-recorder']?.enabled)}
             onChange={() => void toggleModuleEnabled('action-recorder').then(onStateChange)}
             label="Action Recorder"
-            testId="sp-toggle-action-recorder"
+            testId={TID.sidepanel.moduleToggle('action-recorder')}
           />
         </div>
 
@@ -250,7 +251,7 @@ export const Phase2VisualAndAutoPanel: React.FC<Props> = ({
         </div>
 
         <pre
-          data-testid="recorded-code-preview"
+          data-testid={TID.sidepanel.visualAuto.recordedCodePreview}
           className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 font-mono max-h-[170px] overflow-auto text-slate-200"
         >
           {generatedCode}
@@ -265,7 +266,7 @@ export const Phase2VisualAndAutoPanel: React.FC<Props> = ({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                data-testid="scan-boundaries-btn"
+                data-testid={TID.sidepanel.visualAuto.scanBoundariesBtn}
                 onClick={() => void handleScanBoundaries()}
                 className="px-2 py-1 rounded bg-slate-800 border border-slate-700 cursor-pointer"
               >
@@ -277,13 +278,13 @@ export const Phase2VisualAndAutoPanel: React.FC<Props> = ({
                   void toggleModuleEnabled('dom-boundary-detector').then(onStateChange)
                 }
                 label="Shadow & iFrame Overlay"
-                testId="sp-toggle-dom-boundary-detector"
+                testId={TID.sidepanel.moduleToggle('dom-boundary-detector')}
               />
             </div>
           </div>
           {boundaries && (
             <div
-              data-testid="boundary-scan-result"
+              data-testid={TID.sidepanel.visualAuto.boundaryScanResult}
               className="p-2 rounded bg-slate-950 border border-slate-800 font-mono"
             >
               iframes: {boundaries.iframeCount} | shadowRoots: {boundaries.shadowHostCount}

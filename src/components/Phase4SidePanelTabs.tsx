@@ -44,6 +44,7 @@ import {
   sha256Hex
 } from '../shared/utils/qaToolbox';
 import { ToggleSwitch } from './ToggleSwitch';
+import { TID } from '../shared/testids';
 
 interface Phase4SidePanelTabsProps {
   mode: 'phase4-data-auto' | 'phase4-layout-toolbox';
@@ -422,7 +423,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             <span>Sandbox Payment Test Cards</span>
           </div>
           <select
-            data-testid="sandbox-card-select"
+            data-testid={TID.sidepanel.phase4Data.sandboxCardSelect}
             value={selectedCard.id}
             onChange={(e) => setSelectedCardId(e.target.value)}
             className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700"
@@ -455,7 +456,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           </div>
           <button
             type="button"
-            data-testid="sandbox-autofill-btn"
+            data-testid={TID.sidepanel.phase4Data.sandboxAutofillBtn}
             onClick={() => void handleAutofillCard()}
             className="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
           >
@@ -472,7 +473,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           <div className="flex gap-1.5">
             <input
               type="text"
-              data-testid="temp-email-alias-input"
+              data-testid={TID.sidepanel.phase4Data.tempEmailAliasInput}
               value={state.tempEmailAlias}
               onChange={(e) => {
                 const alias = e.target.value;
@@ -484,7 +485,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             />
             <button
               type="button"
-              data-testid="temp-email-generate-btn"
+              data-testid={TID.sidepanel.phase4Data.tempEmailGenerateBtn}
               onClick={() => void handleGenerateAlias()}
               className="px-2.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer shrink-0"
             >
@@ -493,7 +494,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           </div>
           <textarea
             rows={2}
-            data-testid="otp-message-input"
+            data-testid={TID.sidepanel.phase4Data.otpMessageInput}
             value={otpMessage}
             onChange={(e) => {
               const txt = e.target.value;
@@ -515,7 +516,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             />
             <button
               type="button"
-              data-testid="otp-paste-btn"
+              data-testid={TID.sidepanel.phase4Data.otpPasteBtn}
               onClick={() => void handleExtractAndPasteOtp()}
               className="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
             >
@@ -537,7 +538,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
                 <button
                   key={fw}
                   type="button"
-                  data-testid={`pom-fw-${fw}`}
+                  data-testid={TID.sidepanel.phase4Data.pomFramework(fw)}
                   onClick={() => setPomFramework(fw)}
                   className={`px-2 py-1 rounded capitalize cursor-pointer ${
                     pomFramework === fw
@@ -553,7 +554,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
 
           <button
             type="button"
-            data-testid="pom-generate-btn"
+            data-testid={TID.sidepanel.phase4Data.pomGenerateBtn}
             onClick={() => void handleGeneratePom()}
             className="w-full py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold cursor-pointer"
           >
@@ -577,7 +578,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           {pomCode && (
             <div className="space-y-1">
               <pre
-                data-testid="pom-code-output"
+                data-testid={TID.sidepanel.phase4Data.pomCodeOutput}
                 className="p-2.5 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] max-h-44 overflow-auto whitespace-pre"
               >
                 {pomCode}
@@ -605,7 +606,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           </div>
           <textarea
             rows={4}
-            data-testid="csv-dataset-input"
+            data-testid={TID.sidepanel.phase4Data.csvDatasetInput}
             value={csvText}
             onChange={(e) => {
               setCsvText(e.target.value);
@@ -625,7 +626,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              data-testid="csv-run-next-btn"
+              data-testid={TID.sidepanel.phase4Data.csvRunNextBtn}
               onClick={() => void handleRunCsvNext()}
               className="py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold flex items-center justify-center gap-1 cursor-pointer"
             >
@@ -661,7 +662,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                data-testid="flight-refresh-btn"
+                data-testid={TID.sidepanel.phase4Data.flightRefreshBtn}
                 onClick={() => void handleRefreshTelemetry()}
                 className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer"
                 title="Refresh Steps"
@@ -672,7 +673,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
                 checked={Boolean(state.modules['flight-recorder']?.enabled)}
                 onChange={() => void handleToggleModule('flight-recorder')}
                 label="Toggle Bug Flight Recorder"
-                testId="toggle-flight-recorder"
+                testId={TID.sidepanel.phase4Toggle('flight-recorder')}
               />
             </div>
           </div>
@@ -685,7 +686,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
               flightSteps.slice(0, 12).map((s) => (
                 <div
                   key={s.id}
-                  data-testid="flight-step-item"
+                  data-testid={TID.sidepanel.phase4Data.flightStepItem}
                   className="p-1.5 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] truncate"
                 >
                   [{s.action}] {s.target} {s.detail ? `— ${s.detail}` : ''}
@@ -716,12 +717,12 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             checked={Boolean(state.modules['overflow-zindex-finder']?.enabled)}
             onChange={() => void handleToggleModule('overflow-zindex-finder')}
             label="Toggle Overflow Highlight Overlay"
-            testId="toggle-overflow-zindex-finder"
+            testId={TID.sidepanel.phase4Toggle('overflow-zindex-finder')}
           />
         </div>
         <button
           type="button"
-          data-testid="layout-scan-btn"
+          data-testid={TID.sidepanel.phase4Layout.layoutScanBtn}
           onClick={() => void handleScanLayout()}
           className="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold cursor-pointer"
         >
@@ -732,7 +733,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           <div className="space-y-2">
             <div className="grid grid-cols-3 gap-1.5 text-center">
               <div
-                data-testid="overflow-count-badge"
+                data-testid={TID.sidepanel.phase4Layout.overflowCountBadge}
                 className="p-2 rounded bg-slate-950 border border-slate-800"
               >
                 <div className="font-bold text-sm text-rose-400">
@@ -783,13 +784,13 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             checked={Boolean(state.modules['visual-emulation']?.enabled)}
             onChange={() => void handleToggleModule('visual-emulation')}
             label="Toggle Visual Emulation"
-            testId="toggle-visual-emulation"
+            testId={TID.sidepanel.phase4Toggle('visual-emulation')}
           />
         </div>
         <div>
           <label className="block text-slate-400 mb-1">Color-Blindness SVG Filter</label>
           <select
-            data-testid="visual-colorblind-select"
+            data-testid={TID.sidepanel.phase4Layout.colorblindSelect}
             value={state.visualEmulation.colorBlindness}
             onChange={(e) =>
               void handleUpdateVisualConfig({
@@ -808,7 +809,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           <label className="flex items-center gap-1.5 cursor-pointer">
             <input
               type="checkbox"
-              data-testid="visual-reduce-motion"
+              data-testid={TID.sidepanel.phase4Layout.reduceMotionCheckbox}
               checked={state.visualEmulation.reduceMotion}
               onChange={(e) => void handleUpdateVisualConfig({ reduceMotion: e.target.checked })}
             />
@@ -846,7 +847,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             checked={Boolean(state.modules['media-mocker']?.enabled)}
             onChange={() => void handleToggleModule('media-mocker')}
             label="Toggle Media Stream Mocker"
-            testId="toggle-media-mocker"
+            testId={TID.sidepanel.phase4Toggle('media-mocker')}
           />
         </div>
         <div className="flex items-center justify-between pt-1 border-t border-slate-800">
@@ -857,7 +858,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              data-testid="dead-click-refresh-btn"
+              data-testid={TID.sidepanel.phase4Layout.deadClickRefreshBtn}
               onClick={() => void handleRefreshTelemetry()}
               className="p-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer"
               title="Refresh Dead Clicks"
@@ -868,14 +869,14 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
               checked={Boolean(state.modules['dead-click-detector']?.enabled)}
               onChange={() => void handleToggleModule('dead-click-detector')}
               label="Toggle Dead Click Detector"
-              testId="toggle-dead-click-detector"
+              testId={TID.sidepanel.phase4Toggle('dead-click-detector')}
             />
           </div>
         </div>
         {deadClicks.length > 0 && (
           <div className="p-2 rounded bg-amber-950/20 border border-amber-500/30 font-mono text-[11px] max-h-24 overflow-y-auto space-y-0.5">
             {deadClicks.slice(0, 6).map((dc) => (
-              <div key={dc.id} data-testid="dead-click-item" className="truncate text-amber-200">
+              <div key={dc.id} data-testid={TID.sidepanel.phase4Layout.deadClickItem} className="truncate text-amber-200">
                 [{dc.kind}] {dc.selector} {dc.text ? `("${dc.text}")` : ''}
               </div>
             ))}
@@ -889,13 +890,13 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
               checked={Boolean(state.modules['third-party-blocker']?.enabled)}
               onChange={() => void handleToggleModule('third-party-blocker')}
               label="Toggle 3rd-Party Blocker"
-              testId="toggle-third-party-blocker"
+              testId={TID.sidepanel.phase4Toggle('third-party-blocker')}
             />
           </div>
           <form onSubmit={(e) => void handleAddBlockerPattern(e)} className="flex gap-1.5">
             <input
               type="text"
-              data-testid="blocker-pattern-input"
+              data-testid={TID.sidepanel.phase4Layout.blockerPatternInput}
               value={newBlockerPattern}
               onChange={(e) => setNewBlockerPattern(e.target.value)}
               placeholder="e.g. doubleclick.net or *://cdn.example/*"
@@ -903,7 +904,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             />
             <button
               type="submit"
-              data-testid="blocker-add-btn"
+              data-testid={TID.sidepanel.phase4Layout.blockerAddBtn}
               className="px-2.5 py-1 rounded bg-blue-600 text-white font-medium cursor-pointer"
             >
               Add
@@ -935,7 +936,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            data-testid="spa-snapshot-btn"
+            data-testid={TID.sidepanel.phase4Layout.spaSnapshotBtn}
             onClick={() => void handleTakeLeakSnapshot()}
             className="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium cursor-pointer"
           >
@@ -943,7 +944,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           </button>
           <button
             type="button"
-            data-testid="sw-inspect-btn"
+            data-testid={TID.sidepanel.phase4Layout.swInspectBtn}
             onClick={() => void handleInspectSw()}
             className="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium cursor-pointer"
           >
@@ -959,7 +960,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           </button>
           <button
             type="button"
-            data-testid="consent-audit-btn"
+            data-testid={TID.sidepanel.phase4Layout.consentAuditBtn}
             onClick={() => void handleConsentAudit()}
             className="py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer"
           >
@@ -969,7 +970,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
 
         {lastLeak && (
           <div
-            data-testid="spa-leak-output"
+            data-testid={TID.sidepanel.phase4Layout.spaLeakOutput}
             className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px]"
           >
             Latest: {lastLeak.domNodes} DOM nodes
@@ -985,7 +986,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
 
         {(swInfo || swBustSummary) && (
           <div
-            data-testid="sw-cache-status"
+            data-testid={TID.sidepanel.phase4Layout.swCacheStatus}
             className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px]"
           >
             {swInfo && (
@@ -1000,7 +1001,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
 
         {consentReport && (
           <div
-            data-testid="consent-audit-result"
+            data-testid={TID.sidepanel.phase4Layout.consentAuditResult}
             className={`p-2 rounded border space-y-1 ${
               consentReport.compliant
                 ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-200'
@@ -1016,7 +1017,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
                 )}
                 GDPR Pre-Consent Audit
               </span>
-              <span data-testid="consent-audit-badge" className="uppercase font-mono">
+              <span data-testid={TID.sidepanel.phase4Layout.consentAuditBadge} className="uppercase font-mono">
                 {consentReport.compliant ? 'PASS' : 'VIOLATION'}
               </span>
             </div>
@@ -1054,7 +1055,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             <button
               key={id}
               type="button"
-              data-testid={`toolbox-tab-${id}`}
+              data-testid={TID.sidepanel.phase4Layout.toolboxTab(id)}
               onClick={() => setToolboxTab(id)}
               className={`px-2 py-1 rounded cursor-pointer ${
                 toolboxTab === id ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-300'
@@ -1069,14 +1070,14 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           <div className="space-y-2">
             <textarea
               rows={3}
-              data-testid="toolbox-json-input"
+              data-testid={TID.sidepanel.phase4Layout.toolboxJsonInput}
               value={jsonInput}
               onChange={(e) => setJsonInput(e.target.value)}
               className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
             />
             <button
               type="button"
-              data-testid="toolbox-json-btn"
+              data-testid={TID.sidepanel.phase4Layout.toolboxJsonBtn}
               onClick={() => {
                 const res = formatJsonPretty(jsonInput);
                 setJsonOutput(res.ok ? res.output : `Error: ${res.error}`);
@@ -1087,7 +1088,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             </button>
             {jsonOutput && (
               <pre
-                data-testid="toolbox-json-output"
+                data-testid={TID.sidepanel.phase4Layout.toolboxJsonOutput}
                 className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] max-h-32 overflow-auto"
               >
                 {jsonOutput}
@@ -1101,7 +1102,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             <div className="flex gap-1.5">
               <input
                 type="text"
-                data-testid="toolbox-epoch-input"
+                data-testid={TID.sidepanel.phase4Layout.toolboxEpochInput}
                 value={epochInput}
                 onChange={(e) => setEpochInput(e.target.value)}
                 placeholder="Unix seconds or ms..."
@@ -1116,7 +1117,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
               </button>
             </div>
             <div
-              data-testid="toolbox-epoch-output"
+              data-testid={TID.sidepanel.phase4Layout.toolboxEpochOutput}
               className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] space-y-0.5"
             >
               {epochPreview ? (
@@ -1136,7 +1137,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
           <div className="space-y-2">
             <textarea
               rows={2}
-              data-testid="toolbox-b64-input"
+              data-testid={TID.sidepanel.phase4Layout.toolboxB64Input}
               value={b64Input}
               onChange={(e) => setB64Input(e.target.value)}
               className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
@@ -1144,7 +1145,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             <div className="flex gap-2">
               <button
                 type="button"
-                data-testid="toolbox-b64-encode-btn"
+                data-testid={TID.sidepanel.phase4Layout.toolboxB64EncodeBtn}
                 onClick={() => setB64Output(encodeBase64Utf8(b64Input))}
                 className="px-3 py-1 rounded bg-blue-600 text-white cursor-pointer"
               >
@@ -1167,7 +1168,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             </div>
             {b64Output && (
               <pre
-                data-testid="toolbox-b64-output"
+                data-testid={TID.sidepanel.phase4Layout.toolboxB64Output}
                 className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] break-all whitespace-pre-wrap"
               >
                 {b64Output}
@@ -1181,7 +1182,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             <div className="flex gap-2">
               <button
                 type="button"
-                data-testid="toolbox-uuid-btn"
+                data-testid={TID.sidepanel.phase4Layout.toolboxUuidBtn}
                 onClick={() => setUuidOutput(generateUuidV4())}
                 className="px-3 py-1.5 rounded bg-indigo-600 text-white cursor-pointer"
               >
@@ -1189,7 +1190,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
               </button>
               {uuidOutput && (
                 <span
-                  data-testid="toolbox-uuid-output"
+                  data-testid={TID.sidepanel.phase4Layout.toolboxUuidOutput}
                   className="px-2 py-1.5 rounded bg-slate-950 border border-slate-800 font-mono flex-1 truncate"
                 >
                   {uuidOutput}
@@ -1199,14 +1200,14 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             <div className="flex gap-1.5">
               <input
                 type="text"
-                data-testid="toolbox-sha-input"
+                data-testid={TID.sidepanel.phase4Layout.toolboxShaInput}
                 value={shaInput}
                 onChange={(e) => setShaInput(e.target.value)}
                 className="flex-1 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
               />
               <button
                 type="button"
-                data-testid="toolbox-sha-btn"
+                data-testid={TID.sidepanel.phase4Layout.toolboxShaBtn}
                 onClick={() => void sha256Hex(shaInput).then(setShaOutput)}
                 className="px-2.5 py-1.5 rounded bg-emerald-600 text-white cursor-pointer"
               >
@@ -1215,7 +1216,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             </div>
             {shaOutput && (
               <pre
-                data-testid="toolbox-sha-output"
+                data-testid={TID.sidepanel.phase4Layout.toolboxShaOutput}
                 className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] break-all"
               >
                 {shaOutput}
@@ -1243,7 +1244,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             </div>
             <button
               type="button"
-              data-testid="toolbox-regex-btn"
+              data-testid={TID.sidepanel.phase4Layout.toolboxRegexBtn}
               onClick={() => void handleTestRegexOnPage()}
               className="w-full py-1.5 rounded bg-blue-600 text-white font-medium flex items-center justify-center gap-1 cursor-pointer"
             >
@@ -1252,7 +1253,7 @@ export const Phase4SidePanelTabs: React.FC<Phase4SidePanelTabsProps> = ({
             </button>
             {regexError && <div className="text-rose-400">{regexError}</div>}
             <div
-              data-testid="toolbox-regex-output"
+              data-testid={TID.sidepanel.phase4Layout.toolboxRegexOutput}
               className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] max-h-24 overflow-y-auto"
             >
               Matches ({regexMatches.length}):{' '}

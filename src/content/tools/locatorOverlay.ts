@@ -1,4 +1,5 @@
 import { generateLocators } from '../../shared/utils/selectorEngine';
+import { overlayAttr } from '../../shared/testids';
 
 export class LocatorOverlayController {
   private shadowRoot: ShadowRoot;
@@ -53,7 +54,7 @@ export class LocatorOverlayController {
 
     if (!this.tooltipCard) {
       this.tooltipCard = document.createElement('div');
-      this.tooltipCard.setAttribute('data-sqa-locator-card', 'true');
+      this.tooltipCard.setAttribute(overlayAttr.locatorCard, 'true');
       Object.assign(this.tooltipCard.style, {
         position: 'fixed',
         bottom: '16px',
@@ -174,7 +175,7 @@ export class LocatorOverlayController {
     title.style.cssText = `color:${borderColor};font-weight:700;`;
     title.textContent = `<${res.tagName}> ${this.locked ? '[LOCKED]' : ''}`;
     const badge = document.createElement('span');
-    badge.setAttribute('data-sqa-locator-unique', 'true');
+    badge.setAttribute(overlayAttr.locatorUnique, 'true');
     badge.style.cssText = `color:${uniqColor};font-weight:700;`;
     badge.textContent = `1 of ${res.matchCount}`;
     header.append(title, badge);
@@ -192,7 +193,7 @@ export class LocatorOverlayController {
       row.style.cssText =
         'display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:4px;background:#1e293b;padding:4px 6px;border-radius:4px;';
       const text = document.createElement('span');
-      text.setAttribute(`data-sqa-loc-${label.toLowerCase()}`, 'true');
+      text.setAttribute(overlayAttr.locatorText(label), 'true');
       text.style.cssText =
         'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#f8fafc;';
       text.textContent = `${label}: ${val}`;
@@ -212,7 +213,7 @@ export class LocatorOverlayController {
     }
 
     const footer = document.createElement('div');
-    footer.setAttribute('data-sqa-locator-footer', 'true');
+    footer.setAttribute(overlayAttr.locatorFooter, 'true');
     footer.style.cssText =
       'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid #1e293b;font-size:11px;color:#94a3b8;';
     const hint = document.createElement('span');
@@ -223,7 +224,7 @@ export class LocatorOverlayController {
 
     if (this.locked) {
       const unlockBtn = document.createElement('button');
-      unlockBtn.setAttribute('data-sqa-locator-unlock', 'true');
+      unlockBtn.setAttribute(overlayAttr.locatorUnlock, 'true');
       unlockBtn.textContent = 'Unlock';
       unlockBtn.style.cssText =
         'background:#f59e0b;color:#0f172a;font-weight:700;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:11px;';
@@ -245,7 +246,7 @@ export class LocatorOverlayController {
   private renderTestIdHighlights(): void {
     this.clearTestIdHighlights();
     this.testIdLayer = document.createElement('div');
-    this.testIdLayer.setAttribute('data-sqa-testid-layer', 'true');
+    this.testIdLayer.setAttribute(overlayAttr.testIdLayer, 'true');
     Object.assign(this.testIdLayer.style, {
       position: 'fixed',
       inset: '0',
@@ -292,7 +293,7 @@ export class LocatorOverlayController {
   ): void {
     if (!this.testIdLayer) return;
     const box = document.createElement('div');
-    box.setAttribute('data-sqa-testid-badge', kind);
+    box.setAttribute(overlayAttr.testIdBadge, kind);
     Object.assign(box.style, {
       position: 'fixed',
       left: `${rect.left}px`,
