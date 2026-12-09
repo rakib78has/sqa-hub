@@ -165,14 +165,29 @@ export const App: React.FC = () => {
     setScanning(true);
     setTab('tools');
     try {
-      const report = await sendBgMessage<PageAuditReport>({
-        type: 'RUN_PAGE_AUDIT',
-        tabId: activeTab.tabId ?? undefined
+      const freshTab = await sendBgMessage<ActiveTabInfoResponse>({
+        type: 'GET_ACTIVE_TAB_INFO'
       });
-      if (report && Array.isArray(report.brokenItems)) {
+      if (freshTab) {
+        setActiveTab(freshTab);
+      }
+      if (!freshTab?.tabId || freshTab.restricted) {
+        showToast('Open a regular website tab, then run the scan.');
+        return;
+      }
+
+      const report = await sendBgMessage<PageAuditReport | { ok: false; error?: string }>({
+        type: 'RUN_PAGE_AUDIT',
+        tabId: freshTab.tabId
+      });
+      if (report && 'brokenItems' in report && Array.isArray(report.brokenItems)) {
         setAuditReport(report);
         showToast(
           `Scan done: ${report.brokenItems.length} broken, ${report.a11yIssues.length} a11y issues.`
+        );
+      } else {
+        showToast(
+          (report && 'error' in report && report.error) || 'Unable to run scan on current tab.'
         );
       }
     } catch {
