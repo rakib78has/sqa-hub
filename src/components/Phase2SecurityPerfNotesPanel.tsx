@@ -17,6 +17,7 @@ import type {
 import { sendBgMessage } from '../shared/messaging/bridge';
 import { buildDummyFileSpec, type DummyFileKind } from '../shared/utils/dummyFiles';
 import { updateHubState } from '../shared/storage/hubStorage';
+import { TID } from '../shared/testids';
 
 interface Props {
   state: HubState;
@@ -152,7 +153,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
           </span>
           <button
             type="button"
-            data-testid="run-security-audit-btn"
+            data-testid={TID.sidepanel.securityQa.runSecurityAuditBtn}
             onClick={() => void handleSecurityAudit()}
             className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer"
           >
@@ -161,10 +162,10 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
         </div>
 
         {secReport && (
-          <div data-testid="security-audit-results" className="space-y-2">
+          <div data-testid={TID.sidepanel.securityQa.securityAuditResults} className="space-y-2">
             <div className="grid grid-cols-3 gap-1.5 text-center">
               <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                <div className="font-bold text-rose-400" data-testid="sec-secrets-count">
+                <div className="font-bold text-rose-400" data-testid={TID.sidepanel.securityQa.secretsCount}>
                   {secReport.secrets.length}
                 </div>
                 <div className="text-slate-400">Secrets/PII</div>
@@ -200,7 +201,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
           </span>
           <button
             type="button"
-            data-testid="measure-vitals-btn"
+            data-testid={TID.sidepanel.securityQa.measureVitalsBtn}
             onClick={() => void handleGetVitals()}
             className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer"
           >
@@ -209,7 +210,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
         </div>
 
         {vitals && (
-          <div data-testid="web-vitals-results" className="grid grid-cols-3 gap-1.5 text-center font-mono">
+          <div data-testid={TID.sidepanel.securityQa.webVitalsResults} className="grid grid-cols-3 gap-1.5 text-center font-mono">
             <div className="p-2 rounded bg-slate-950 border border-slate-800">
               <div className="font-bold text-slate-100">{vitals.lcpMs ?? '—'} ms</div>
               <div className="text-slate-400">LCP</div>
@@ -261,7 +262,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
             <button
               key={item.kind}
               type="button"
-              data-testid={`dummy-file-${item.kind}`}
+              data-testid={TID.sidepanel.securityQa.dummyFile(item.kind)}
               onClick={() => handleDownloadDummy(item.kind)}
               className="py-1.5 px-2 rounded bg-slate-950 border border-slate-700 hover:border-blue-500 flex items-center justify-center gap-1 cursor-pointer"
             >
@@ -281,7 +282,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
           </span>
           <button
             type="button"
-            data-testid="qa-notes-export-btn"
+            data-testid={TID.sidepanel.securityQa.notesExportBtn}
             onClick={() => void handleExportNotesMd()}
             className="px-2 py-1 rounded bg-slate-800 border border-slate-700 cursor-pointer"
           >
@@ -292,7 +293,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
         <form onSubmit={(e) => void handleAddChecklist(e)} className="flex gap-1.5">
           <input
             type="text"
-            data-testid="qa-checklist-input"
+            data-testid={TID.sidepanel.securityQa.checklistInput}
             placeholder="Add exploratory test check..."
             value={newCheckText}
             onChange={(e) => setNewCheckText(e.target.value)}
@@ -300,7 +301,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
           />
           <button
             type="submit"
-            data-testid="qa-checklist-add-btn"
+            data-testid={TID.sidepanel.securityQa.checklistAddBtn}
             className="px-2.5 py-1.5 rounded bg-blue-600 text-white cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -311,7 +312,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
           {domainData.checklist.map((item) => (
             <div
               key={item.id}
-              data-testid="qa-checklist-item"
+              data-testid={TID.sidepanel.securityQa.checklistItem}
               className="flex items-center justify-between gap-2 p-1.5 rounded bg-slate-950 border border-slate-800"
             >
               <label className="flex items-center gap-2 flex-1 cursor-pointer">
@@ -345,7 +346,7 @@ export const Phase2SecurityPerfNotesPanel: React.FC<Props> = ({
 
         <textarea
           rows={3}
-          data-testid="qa-notes-textarea"
+          data-testid={TID.sidepanel.securityQa.notesTextarea}
           value={domainData.notes}
           onChange={(e) => void saveDomainNotes({ notes: e.target.value })}
           placeholder="Exploratory session notes..."

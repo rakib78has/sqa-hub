@@ -15,6 +15,7 @@ import {
 } from '../shared/utils/openApiValidator';
 import { parseGraphqlOperation } from '../shared/utils/graphqlParser';
 import { ToggleSwitch } from './ToggleSwitch';
+import { TID } from '../shared/testids';
 
 interface Props {
   subTab: 'realtime' | 'contracts' | 'chaos';
@@ -116,7 +117,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
               realtimeEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  data-testid="ws-event-row"
+                  data-testid={TID.devtools.realtime.wsEventRow}
                   className="p-2 rounded bg-slate-950 border border-slate-800 font-mono"
                 >
                   <div className="flex items-center justify-between text-slate-400">
@@ -148,7 +149,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
               analyticsEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  data-testid="analytics-event-row"
+                  data-testid={TID.devtools.realtime.analyticsEventRow}
                   className="p-2 rounded bg-slate-950 border border-slate-800 font-mono"
                 >
                   <div className="flex items-center justify-between">
@@ -178,7 +179,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
             </span>
             <button
               type="button"
-              data-testid="openapi-validate-btn"
+              data-testid={TID.devtools.contracts.openapiValidateBtn}
               onClick={handleValidateOpenApi}
               className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer"
             >
@@ -187,7 +188,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
           </div>
           <textarea
             rows={6}
-            data-testid="openapi-spec-textarea"
+            data-testid={TID.devtools.contracts.openapiSpecTextarea}
             value={state.openApiSpecText}
             onChange={(e) => {
               const val = e.target.value;
@@ -206,7 +207,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
                 validationResults.map((r) => (
                   <div
                     key={r.logId}
-                    data-testid="openapi-result-row"
+                    data-testid={TID.devtools.contracts.openapiResultRow}
                     className={`p-2 rounded border ${
                       r.valid
                         ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-200'
@@ -247,7 +248,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
               graphqlCalls.map((g) => (
                 <div
                   key={g.logId}
-                  data-testid="graphql-op-row"
+                  data-testid={TID.devtools.contracts.graphqlOpRow}
                   className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 font-mono space-y-1"
                 >
                   <div className="flex items-center justify-between">
@@ -303,7 +304,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
             checked={Boolean(state.modules['chaos-mode']?.enabled)}
             onChange={() => void toggleModuleEnabled('chaos-mode').then(onStateChange)}
             label="Toggle Chaos Mode"
-            testId="dt-toggle-chaos-mode"
+            testId={TID.devtools.moduleToggle('chaos-mode')}
           />
         </div>
 
@@ -314,7 +315,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
               type="range"
               min="0"
               max="100"
-              data-testid="chaos-rate-input"
+              data-testid={TID.devtools.chaos.rateInput}
               value={state.chaosConfig.failureRatePct}
               onChange={(e) => patchChaos({ failureRatePct: Number(e.target.value) })}
               className="w-full"
@@ -324,7 +325,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
             <span className="text-slate-400">Injected HTTP Status</span>
             <input
               type="number"
-              data-testid="chaos-status-input"
+              data-testid={TID.devtools.chaos.statusInput}
               value={state.chaosConfig.errorStatus}
               onChange={(e) => patchChaos({ errorStatus: Number(e.target.value) })}
               className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-700 font-mono"
@@ -360,7 +361,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
             checked={Boolean(state.modules['env-spoofer']?.enabled)}
             onChange={() => void toggleModuleEnabled('env-spoofer').then(onStateChange)}
             label="Toggle Env Spoofer"
-            testId="dt-toggle-env-spoofer"
+            testId={TID.devtools.moduleToggle('env-spoofer')}
           />
         </div>
 
@@ -369,7 +370,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
             <span className="text-slate-400">Fixed Date ISO (e.g. 2030-01-15T10:00:00Z)</span>
             <input
               type="text"
-              data-testid="spoof-date-input"
+              data-testid={TID.devtools.chaos.spoofDateInput}
               value={state.spoofConfig.fixedDateIso}
               onChange={(e) => patchSpoof({ fixedDateIso: e.target.value })}
               placeholder="Leave empty for live clock"
@@ -380,7 +381,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
             <span className="text-slate-400">Timezone Override (e.g. Asia/Dhaka)</span>
             <input
               type="text"
-              data-testid="spoof-tz-input"
+              data-testid={TID.devtools.chaos.spoofTzInput}
               value={state.spoofConfig.timezone}
               onChange={(e) => patchSpoof({ timezone: e.target.value })}
               className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
@@ -390,7 +391,7 @@ export const Phase3DevToolsTabs: React.FC<Props> = ({
           <label className="flex items-center gap-2 pt-1 cursor-pointer">
             <input
               type="checkbox"
-              data-testid="spoof-geo-checkbox"
+              data-testid={TID.devtools.chaos.spoofGeoCheckbox}
               checked={state.spoofConfig.geoEnabled}
               onChange={(e) => patchSpoof({ geoEnabled: e.target.checked })}
             />

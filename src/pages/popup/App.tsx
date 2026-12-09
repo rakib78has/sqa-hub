@@ -21,6 +21,7 @@ import { formatBugReportJira, formatBugReportMarkdown } from '../../shared/utils
 import { ModuleList } from '../../components/ModuleList';
 import { ExternalExtensionsPanel } from '../../components/ExternalExtensionsPanel';
 import { CommandPaletteModal } from '../../components/CommandPaletteModal';
+import { TID } from '../../shared/testids';
 
 export const App: React.FC = () => {
   const [state, setState] = useState<HubState>(DEFAULT_HUB_STATE);
@@ -132,7 +133,7 @@ export const App: React.FC = () => {
             <div className="flex items-center gap-2">
               <h1 className="text-sm font-bold leading-none">SQA Hub</h1>
               <span
-                data-testid="active-modules-badge"
+                data-testid={TID.popup.activeModulesBadge}
                 className="text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono"
               >
                 {enabledCount} ON
@@ -182,7 +183,7 @@ export const App: React.FC = () => {
       <div className="px-3.5 pt-2 border-b border-slate-800 flex gap-4 text-xs font-medium">
         <button
           type="button"
-          data-testid="popup-tab-modules"
+          data-testid={TID.popup.tab('modules')}
           onClick={() => setTab('modules')}
           className={`pb-2 border-b-2 cursor-pointer ${
             tab === 'modules'
@@ -194,7 +195,7 @@ export const App: React.FC = () => {
         </button>
         <button
           type="button"
-          data-testid="popup-tab-extensions"
+          data-testid={TID.popup.tab('extensions')}
           onClick={() => setTab('extensions')}
           className={`pb-2 border-b-2 cursor-pointer ${
             tab === 'extensions'
@@ -236,7 +237,7 @@ export const App: React.FC = () => {
         <div className="grid grid-cols-3 gap-1.5">
           <button
             type="button"
-            data-testid="popup-capture-btn"
+            data-testid={TID.popup.captureBtn}
             onClick={() => void handleCapture()}
             className="px-2 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center gap-1 cursor-pointer"
           >
@@ -245,7 +246,7 @@ export const App: React.FC = () => {
           </button>
           <button
             type="button"
-            data-testid="popup-copy-bug-md-btn"
+            data-testid={TID.popup.copyBugMdBtn}
             onClick={() => void handleCopyBug('md')}
             className="px-2 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center gap-1 cursor-pointer"
           >

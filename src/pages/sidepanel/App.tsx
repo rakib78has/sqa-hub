@@ -43,21 +43,7 @@ import { Phase3SidePanelTabs } from '../../components/Phase3SidePanelTabs';
 import { Phase4SidePanelTabs } from '../../components/Phase4SidePanelTabs';
 import { Phase5SidePanelTabs } from '../../components/Phase5SidePanelTabs';
 import { CommandPaletteModal } from '../../components/CommandPaletteModal';
-
-type SideTab =
-  | 'tools'
-  | 'env'
-  | 'visual-auto'
-  | 'security-qa'
-  | 'phase3-qa'
-  | 'phase4-data-auto'
-  | 'phase4-layout-toolbox'
-  | 'phase5-qa'
-  | 'integrations'
-  | 'modules'
-  | 'custom'
-  | 'extensions'
-  | 'sync';
+import { TID, type SideTab } from '../../shared/testids';
 
 export const App: React.FC = () => {
   const [state, setState] = useState<HubState>(DEFAULT_HUB_STATE);
@@ -165,14 +151,29 @@ export const App: React.FC = () => {
     setScanning(true);
     setTab('tools');
     try {
-      const report = await sendBgMessage<PageAuditReport>({
-        type: 'RUN_PAGE_AUDIT',
-        tabId: activeTab.tabId ?? undefined
+      const freshTab = await sendBgMessage<ActiveTabInfoResponse>({
+        type: 'GET_ACTIVE_TAB_INFO'
       });
-      if (report && Array.isArray(report.brokenItems)) {
+      if (freshTab) {
+        setActiveTab(freshTab);
+      }
+      if (!freshTab?.tabId || freshTab.restricted) {
+        showToast('Open a regular website tab, then run the scan.');
+        return;
+      }
+
+      const report = await sendBgMessage<PageAuditReport | { ok: false; error?: string }>({
+        type: 'RUN_PAGE_AUDIT',
+        tabId: freshTab.tabId
+      });
+      if (report && 'brokenItems' in report && Array.isArray(report.brokenItems)) {
         setAuditReport(report);
         showToast(
           `Scan done: ${report.brokenItems.length} broken, ${report.a11yIssues.length} a11y issues.`
+        );
+      } else {
+        showToast(
+          (report && 'error' in report && report.error) || 'Unable to run scan on current tab.'
         );
       }
     } catch {
@@ -285,7 +286,7 @@ export const App: React.FC = () => {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            data-testid="sidepanel-header-scan-btn"
+            data-testid={TID.sidepanel.headerScanBtn}
             onClick={() => void handleRunAudit()}
             disabled={scanning}
             title="Run broken asset and accessibility scan"
@@ -329,7 +330,7 @@ export const App: React.FC = () => {
           <button
             key={id}
             type="button"
-            data-testid={`sidepanel-tab-${id}`}
+            data-testid={TID.sidepanel.tab(id)}
             onClick={() => setTab(id)}
             className={`pb-2 border-b-2 cursor-pointer ${
               tab === id
@@ -371,7 +372,7 @@ export const App: React.FC = () => {
                     checked={Boolean(state.modules[id]?.enabled)}
                     onChange={() => void handleToggleModule(id)}
                     label={label}
-                    testId={`sp-toggle-${id}`}
+                    testId={TID.sidepanel.moduleToggle(id)}
                   />
                 </div>
               ))}
@@ -386,7 +387,7 @@ export const App: React.FC = () => {
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
-                  data-testid="autofill-valid-btn"
+                  data-testid={TID.sidepanel.tools.autofillBtn('valid')}
                   onClick={() => void handleAutofill('valid')}
                   className="px-2 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
                 >
@@ -394,7 +395,7 @@ export const App: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  data-testid="autofill-bd-btn"
+                  data-testid={TID.sidepanel.tools.autofillBtn('bd')}
                   onClick={() => void handleAutofill('bd')}
                   className="px-2 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
                 >
@@ -402,7 +403,7 @@ export const App: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  data-testid="autofill-edge-btn"
+                  data-testid={TID.sidepanel.tools.autofillBtn('edge')}
                   onClick={() => void handleAutofill('edge')}
                   className="px-2 py-2 rounded-lg text-xs font-medium bg-amber-600/20 border border-amber-500/50 text-amber-300 hover:bg-amber-600/30 cursor-pointer"
                 >
@@ -430,16 +431,16 @@ export const App: React.FC = () => {
               </div>
 
               {auditReport && (
-                <div data-testid="audit-results-box" className="space-y-2 text-xs pt-1">
+                <div data-testid={TID.sidepanel.tools.auditResultsBox} className="space-y-2 text-xs pt-1">
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <div className="font-bold text-rose-400" data-testid="audit-broken-count">
+                      <div className="font-bold text-rose-400" data-testid={TID.sidepanel.tools.auditBrokenCount}>
                         {auditReport.brokenItems.length}
                       </div>
                       <div className="text-slate-400">Broken</div>
                     </div>
                     <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <div className="font-bold text-amber-400" data-testid="audit-a11y-count">
+                      <div className="font-bold text-amber-400" data-testid={TID.sidepanel.tools.auditA11yCount}>
                         {auditReport.a11yIssues.length}
                       </div>
                       <div className="text-slate-400">a11y Issues</div>
@@ -588,7 +589,7 @@ export const App: React.FC = () => {
               </div>
               <input
                 type="text"
-                data-testid="custom-rule-name-input"
+                data-testid={TID.sidepanel.custom.nameInput}
                 placeholder="Rule name (e.g. Highlight Staging Outline)"
                 value={ruleName}
                 onChange={(e) => setRuleName(e.target.value)}
@@ -596,7 +597,7 @@ export const App: React.FC = () => {
               />
               <div className="grid grid-cols-2 gap-2">
                 <select
-                  data-testid="custom-rule-type-select"
+                  data-testid={TID.sidepanel.custom.typeSelect}
                   value={ruleType}
                   onChange={(e) => setRuleType(e.target.value as 'css' | 'js')}
                   className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100"
@@ -617,7 +618,7 @@ export const App: React.FC = () => {
               </div>
               <input
                 type="text"
-                data-testid="custom-rule-matches-input"
+                data-testid={TID.sidepanel.custom.matchesInput}
                 placeholder="Match URL glob (*://*/*)"
                 value={ruleMatches}
                 onChange={(e) => setRuleMatches(e.target.value)}
@@ -625,7 +626,7 @@ export const App: React.FC = () => {
               />
               <textarea
                 rows={4}
-                data-testid="custom-rule-code-input"
+                data-testid={TID.sidepanel.custom.codeInput}
                 placeholder={
                   ruleType === 'css'
                     ? 'body { outline: 4px solid #f59e0b !important; }'
@@ -637,7 +638,7 @@ export const App: React.FC = () => {
               />
               <button
                 type="submit"
-                data-testid="custom-rule-save-btn"
+                data-testid={TID.sidepanel.custom.saveBtn}
                 className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium flex items-center justify-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -650,7 +651,7 @@ export const App: React.FC = () => {
               {state.customRules.map((rule) => (
                 <div
                   key={rule.id}
-                  data-testid={`custom-rule-row-${rule.name}`}
+                  data-testid={TID.sidepanel.custom.row(rule.name)}
                   className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0 flex-1">
@@ -669,7 +670,7 @@ export const App: React.FC = () => {
                       checked={rule.enabled}
                       onChange={() => void handleToggleCustomRule(rule.id)}
                       label={`Toggle ${rule.name}`}
-                      testId={`custom-rule-toggle-${rule.name}`}
+                      testId={TID.sidepanel.custom.toggle(rule.name)}
                     />
                     <button
                       type="button"
@@ -708,7 +709,7 @@ export const App: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  data-testid="export-copy-btn"
+                  data-testid={TID.sidepanel.sync.exportCopyBtn}
                   onClick={() => void handleCopyExport()}
                   className="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium cursor-pointer"
                 >
@@ -732,7 +733,7 @@ export const App: React.FC = () => {
               />
               <textarea
                 rows={6}
-                data-testid="import-json-textarea"
+                data-testid={TID.sidepanel.sync.importTextarea}
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
                 placeholder="Paste .sqahub.json content here..."
@@ -748,7 +749,7 @@ export const App: React.FC = () => {
               )}
               <button
                 type="button"
-                data-testid="import-apply-btn"
+                data-testid={TID.sidepanel.sync.importApplyBtn}
                 onClick={() => void handleApplyImport()}
                 className="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium flex items-center justify-center gap-1.5 cursor-pointer"
               >

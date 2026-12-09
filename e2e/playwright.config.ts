@@ -11,10 +11,12 @@ export default defineConfig({
   expect: {
     timeout: 10_000
   },
+  // Extension tests share one Chromium profile per test and drive focus with bringToFront().
   workers: 1,
+  forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [
-    ['list'],
+    [process.env.CI ? 'github' : 'list'],
     ['html', { outputFolder: resolve(rootDir, 'playwright-report'), open: 'never' }]
   ],
   use: {

@@ -18,6 +18,7 @@ import { toggleModuleEnabled, updateHubState } from '../shared/storage/hubStorag
 import { sendBgMessage, type ReplayResponse } from '../shared/messaging/bridge';
 import { forgeTamperedJwt, groupConsoleErrors } from '../shared/utils/phase5ApiSecurity';
 import { ToggleSwitch } from './ToggleSwitch';
+import { TID } from '../shared/testids';
 
 interface Phase5DevToolsTabsProps {
   subTab: 'security-fuzz' | 'ws-mock' | 'error-triage';
@@ -194,7 +195,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
               </select>
               <input
                 type="text"
-                data-testid="fuzz-url-input"
+                data-testid={TID.devtools.securityFuzz.urlInput}
                 value={fuzzUrl}
                 onChange={(e) => setFuzzUrl(e.target.value)}
                 className="flex-1 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
@@ -211,7 +212,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
             )}
             <button
               type="submit"
-              data-testid="fuzz-run-btn"
+              data-testid={TID.devtools.securityFuzz.runBtn}
               disabled={fuzzRunning}
               className="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold cursor-pointer"
             >
@@ -224,7 +225,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
               <div className="flex items-center justify-between p-2 rounded bg-slate-950 border border-slate-800 font-mono">
                 <span>Cases Run: {fuzzReport.totalCases}</span>
                 <span
-                  data-testid="fuzz-5xx-count"
+                  data-testid={TID.devtools.securityFuzz.crashCount}
                   className={
                     fuzzReport.serverErrors > 0 ? 'text-rose-400 font-bold' : 'text-emerald-400'
                   }
@@ -236,7 +237,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
                 {fuzzReport.results.map((r) => (
                   <div
                     key={r.id}
-                    data-testid="fuzz-case-row"
+                    data-testid={TID.devtools.securityFuzz.caseRow}
                     className={`p-2 rounded border font-mono text-[11px] flex items-center justify-between gap-2 ${
                       r.flagged5xx
                         ? 'bg-rose-950/30 border-rose-500/40 text-rose-200'
@@ -274,7 +275,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
             <label className="block text-slate-400 mb-1">Override Claims (JSON)</label>
             <input
               type="text"
-              data-testid="jwt-patch-input"
+              data-testid={TID.devtools.securityFuzz.jwtPatchInput}
               value={claimsPatchJson}
               onChange={(e) => setClaimsPatchJson(e.target.value)}
               className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
@@ -292,7 +293,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              data-testid="jwt-forge-btn"
+              data-testid={TID.devtools.securityFuzz.jwtForgeBtn}
               onClick={handleForgeJwt}
               className="py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold cursor-pointer"
             >
@@ -300,7 +301,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
             </button>
             <button
               type="button"
-              data-testid="jwt-replay-btn"
+              data-testid={TID.devtools.securityFuzz.jwtReplayBtn}
               onClick={() => void handleReplayTamperedJwt()}
               className="py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer"
             >
@@ -309,7 +310,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
           </div>
           {tamperedJwt && (
             <pre
-              data-testid="jwt-tampered-output"
+              data-testid={TID.devtools.securityFuzz.jwtTamperedOutput}
               className="p-2 rounded bg-slate-950 border border-amber-500/40 font-mono text-[11px] break-all whitespace-pre-wrap"
             >
               {tamperedJwt}
@@ -317,7 +318,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
           )}
           {tamperReplayRes && (
             <div
-              data-testid="jwt-replay-status"
+              data-testid={TID.devtools.securityFuzz.jwtReplayStatus}
               className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px]"
             >
               Replay Status: {tamperReplayRes.status} ({tamperReplayRes.durationMs}ms) —{' '}
@@ -342,14 +343,14 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
               checked={Boolean(state.modules['ws-mocker']?.enabled)}
               onChange={() => void toggleModuleEnabled('ws-mocker').then(onStateChange)}
               label="Toggle WS Mocker"
-              testId="dt-toggle-ws-mocker"
+              testId={TID.devtools.moduleToggle('ws-mocker')}
             />
           </div>
           <form onSubmit={(e) => void handleAddWsMock(e)} className="space-y-2">
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
-                data-testid="wsmock-url-input"
+                data-testid={TID.devtools.wsMock.urlInput}
                 value={wsUrlPat}
                 onChange={(e) => setWsUrlPat(e.target.value)}
                 placeholder="URL filter (e.g. ws-mock)"
@@ -357,7 +358,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
               />
               <input
                 type="text"
-                data-testid="wsmock-trigger-input"
+                data-testid={TID.devtools.wsMock.triggerInput}
                 value={wsTrigger}
                 onChange={(e) => setWsTrigger(e.target.value)}
                 placeholder="Match sent msg (optional)"
@@ -366,7 +367,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
             </div>
             <textarea
               rows={2}
-              data-testid="wsmock-reply-input"
+              data-testid={TID.devtools.wsMock.replyInput}
               value={wsReply}
               onChange={(e) => setWsReply(e.target.value)}
               placeholder="Mock server response frame..."
@@ -389,7 +390,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
               />
               <button
                 type="submit"
-                data-testid="wsmock-save-btn"
+                data-testid={TID.devtools.wsMock.saveBtn}
                 className="px-3 py-1.5 rounded bg-violet-600 hover:bg-violet-500 text-white font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -402,7 +403,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
             {state.wsMocks.map((rule) => (
               <div
                 key={rule.id}
-                data-testid={`wsmock-row-${rule.urlPattern || 'all'}`}
+                data-testid={TID.devtools.wsMock.row(rule.urlPattern)}
                 className="p-2 rounded bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 font-mono text-[11px]"
               >
                 <div className="min-w-0">
@@ -499,7 +500,7 @@ export const Phase5DevToolsTabs: React.FC<Phase5DevToolsTabsProps> = ({
           {errorGroups.map((g, idx) => (
             <div
               key={idx}
-              data-testid="triage-group-row"
+              data-testid={TID.devtools.errorTriage.groupRow}
               className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1 font-mono"
             >
               <div className="flex items-center justify-between gap-2">

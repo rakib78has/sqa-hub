@@ -51,19 +51,7 @@ import { buildHarArchive } from '../../shared/utils/harExporter';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { Phase3DevToolsTabs } from '../../components/Phase3DevToolsTabs';
 import { Phase5DevToolsTabs } from '../../components/Phase5DevToolsTabs';
-
-type DevToolsSubTab =
-  | 'network'
-  | 'mocks'
-  | 'replay'
-  | 'storage'
-  | 'console'
-  | 'realtime'
-  | 'contracts'
-  | 'chaos'
-  | 'security-fuzz'
-  | 'ws-mock'
-  | 'error-triage';
+import { TID, type DevToolsSubTab } from '../../shared/testids';
 
 function getInspectedTabId(): number | undefined {
   if (typeof chrome !== 'undefined' && chrome.devtools?.inspectedWindow?.tabId) {
@@ -462,7 +450,7 @@ export const PanelApp: React.FC = () => {
             <button
               key={id}
               type="button"
-              data-testid={`dt-tab-${id}`}
+              data-testid={TID.devtools.tab(id)}
               onClick={() => setSubTab(id)}
               className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium cursor-pointer ${
                 subTab === id
@@ -511,7 +499,7 @@ export const PanelApp: React.FC = () => {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  data-testid="dt-export-har-btn"
+                  data-testid={TID.devtools.exportHarBtn}
                   onClick={handleExportHar}
                   className="px-2.5 py-1 rounded border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 flex items-center gap-1 cursor-pointer"
                 >
@@ -631,7 +619,7 @@ export const PanelApp: React.FC = () => {
                 <div className="font-semibold text-sm">Create API Mock Rule</div>
                 <input
                   type="text"
-                  data-testid="mock-name-input"
+                  data-testid={TID.devtools.mocks.nameInput}
                   placeholder="Rule name (e.g. Force 500 on Profile)"
                   value={mockName}
                   onChange={(e) => setMockName(e.target.value)}
@@ -639,7 +627,7 @@ export const PanelApp: React.FC = () => {
                 />
                 <div className="grid grid-cols-3 gap-2">
                   <select
-                    data-testid="mock-method-select"
+                    data-testid={TID.devtools.mocks.methodSelect}
                     value={mockMethod}
                     onChange={(e) => setMockMethod(e.target.value as HttpMethod)}
                     className="px-2 py-1.5 rounded bg-slate-950 border border-slate-700"
@@ -663,7 +651,7 @@ export const PanelApp: React.FC = () => {
                   </select>
                   <input
                     type="number"
-                    data-testid="mock-status-input"
+                    data-testid={TID.devtools.mocks.statusInput}
                     value={mockStatus}
                     onChange={(e) => setMockStatus(Number(e.target.value))}
                     placeholder="Status"
@@ -673,7 +661,7 @@ export const PanelApp: React.FC = () => {
                 <div className="grid grid-cols-3 gap-2">
                   <input
                     type="text"
-                    data-testid="mock-url-input"
+                    data-testid={TID.devtools.mocks.urlInput}
                     value={mockUrl}
                     onChange={(e) => setMockUrl(e.target.value)}
                     placeholder="URL pattern"
@@ -681,7 +669,7 @@ export const PanelApp: React.FC = () => {
                   />
                   <input
                     type="number"
-                    data-testid="mock-delay-input"
+                    data-testid={TID.devtools.mocks.delayInput}
                     value={mockDelay}
                     onChange={(e) => setMockDelay(Number(e.target.value))}
                     placeholder="Delay ms"
@@ -690,14 +678,14 @@ export const PanelApp: React.FC = () => {
                 </div>
                 <textarea
                   rows={3}
-                  data-testid="mock-body-input"
+                  data-testid={TID.devtools.mocks.bodyInput}
                   value={mockBody}
                   onChange={(e) => setMockBody(e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
                 />
                 <button
                   type="submit"
-                  data-testid="mock-save-btn"
+                  data-testid={TID.devtools.mocks.saveBtn}
                   className="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -709,7 +697,7 @@ export const PanelApp: React.FC = () => {
                 {state.apiMocks.map((m) => (
                   <div
                     key={m.id}
-                    data-testid={`mock-row-${m.name}`}
+                    data-testid={TID.devtools.mocks.row(m.name)}
                     className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
@@ -723,7 +711,7 @@ export const PanelApp: React.FC = () => {
                         checked={m.enabled}
                         onChange={() => void handleToggleMock(m.id)}
                         label={`Toggle mock ${m.name}`}
-                        testId={`mock-toggle-${m.name}`}
+                        testId={TID.devtools.mocks.toggle(m.name)}
                       />
                       <button
                         type="button"
@@ -827,7 +815,7 @@ export const PanelApp: React.FC = () => {
               <div className="font-semibold text-sm">Mini API Replay Client</div>
               <div className="flex gap-2">
                 <select
-                  data-testid="replay-method-select"
+                  data-testid={TID.devtools.replay.methodSelect}
                   value={replayMethod}
                   onChange={(e) => setReplayMethod(e.target.value)}
                   className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
@@ -840,7 +828,7 @@ export const PanelApp: React.FC = () => {
                 </select>
                 <input
                   type="text"
-                  data-testid="replay-url-input"
+                  data-testid={TID.devtools.replay.urlInput}
                   value={replayUrl}
                   onChange={(e) => setReplayUrl(e.target.value)}
                   className="flex-1 px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 font-mono"
@@ -866,7 +854,7 @@ export const PanelApp: React.FC = () => {
               </div>
               <button
                 type="submit"
-                data-testid="replay-send-btn"
+                data-testid={TID.devtools.replay.sendBtn}
                 disabled={replaying}
                 className="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer"
               >
@@ -879,7 +867,7 @@ export const PanelApp: React.FC = () => {
                 <span className="font-semibold text-sm">Replay Response</span>
                 {replayResult && (
                   <span
-                    data-testid="replay-status-badge"
+                    data-testid={TID.devtools.replay.statusBadge}
                     className={`px-2 py-0.5 rounded font-mono ${
                       replayResult.ok
                         ? 'bg-emerald-500/15 text-emerald-400'
@@ -892,7 +880,7 @@ export const PanelApp: React.FC = () => {
               </div>
               {replayResult ? (
                 <pre
-                  data-testid="replay-response-body"
+                  data-testid={TID.devtools.replay.responseBody}
                   className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono whitespace-pre-wrap break-all max-h-[300px] overflow-y-auto"
                 >
                   {replayResult.error || replayResult.body}
@@ -917,7 +905,7 @@ export const PanelApp: React.FC = () => {
                     type="number"
                     min={1}
                     max={50}
-                    data-testid="burst-count-input"
+                    data-testid={TID.devtools.replay.burstCountInput}
                     value={burstCount}
                     onChange={(e) => setBurstCount(Number(e.target.value) || 1)}
                     className="w-16 px-2 py-1 rounded bg-slate-950 border border-slate-700 font-mono"
@@ -927,14 +915,14 @@ export const PanelApp: React.FC = () => {
                     type="number"
                     min={1}
                     max={20}
-                    data-testid="burst-concurrency-input"
+                    data-testid={TID.devtools.replay.burstConcurrencyInput}
                     value={burstConcurrency}
                     onChange={(e) => setBurstConcurrency(Number(e.target.value) || 1)}
                     className="w-16 px-2 py-1 rounded bg-slate-950 border border-slate-700 font-mono"
                   />
                   <button
                     type="button"
-                    data-testid="burst-run-btn"
+                    data-testid={TID.devtools.replay.burstRunBtn}
                     disabled={burstRunning}
                     onClick={() => void handleRunBurst()}
                     className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold cursor-pointer"
@@ -945,7 +933,7 @@ export const PanelApp: React.FC = () => {
               </div>
               {burstResult && (
                 <div
-                  data-testid="burst-result-box"
+                  data-testid={TID.devtools.replay.burstResultBox}
                   className="p-2.5 rounded bg-slate-950 border border-slate-800 font-mono flex flex-wrap gap-4"
                 >
                   <span>Total: {burstResult.total}</span>
@@ -1045,7 +1033,7 @@ export const PanelApp: React.FC = () => {
               <div className="font-semibold text-sm">JWT Inspector & Decoder</div>
               <textarea
                 rows={3}
-                data-testid="jwt-input"
+                data-testid={TID.devtools.storage.jwtInput}
                 value={jwtInput}
                 onChange={(e) => setJwtInput(e.target.value)}
                 placeholder="Paste JWT token here (or click an auto-detected token below)..."
@@ -1068,7 +1056,7 @@ export const PanelApp: React.FC = () => {
               )}
 
               {decodedManualJwt && (
-                <div data-testid="jwt-decoded-output" className="space-y-2">
+                <div data-testid={TID.devtools.storage.jwtDecodedOutput} className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold">Payload</span>
                     <span

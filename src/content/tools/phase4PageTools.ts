@@ -15,6 +15,7 @@ import {
   toCamelIdentifier,
   type PomFieldInput
 } from '../../shared/utils/pomGenerator';
+import { COLORBLIND_FILTER_ID, overlayAttr } from '../../shared/testids';
 
 function setControlValue(
   el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
@@ -428,7 +429,7 @@ export class Phase4PageController {
   private showDeadBadge(message: string): void {
     if (!this.deadToast) {
       this.deadToast = document.createElement('div');
-      this.deadToast.setAttribute('data-sqa-dead-click-badge', 'true');
+      this.deadToast.setAttribute(overlayAttr.deadClickBadge, 'true');
       Object.assign(this.deadToast.style, {
         position: 'fixed',
         top: '12px',
@@ -452,7 +453,7 @@ export class Phase4PageController {
     this.overflowLayer?.remove();
     const report = scanLayoutStability();
     this.overflowLayer = document.createElement('div');
-    this.overflowLayer.setAttribute('data-sqa-overflow-layer', 'true');
+    this.overflowLayer.setAttribute(overlayAttr.overflowLayer, 'true');
     Object.assign(this.overflowLayer.style, {
       position: 'fixed',
       inset: '0',
@@ -522,7 +523,7 @@ export class Phase4PageController {
       svg.setAttribute('height', '0');
       svg.style.position = 'absolute';
       const filter = document.createElementNS(svgNS, 'filter');
-      filter.id = 'sqa-hub-cb-filter';
+      filter.id = COLORBLIND_FILTER_ID;
       const matrix = document.createElementNS(svgNS, 'feColorMatrix');
       matrix.setAttribute('type', 'matrix');
       matrix.setAttribute('values', COLOR_MATRICES[cfg.colorBlindness]);
@@ -530,7 +531,7 @@ export class Phase4PageController {
       svg.appendChild(filter);
       (document.head || document.documentElement).appendChild(svg);
       this.svgFilterEl = svg;
-      htmlFilters.push('url(#sqa-hub-cb-filter)');
+      htmlFilters.push(`url(#${COLORBLIND_FILTER_ID})`);
     }
 
     if (cfg.printPreview) {
@@ -546,7 +547,7 @@ export class Phase4PageController {
 
     if (rules.length > 0) {
       const style = document.createElement('style');
-      style.setAttribute('data-sqa-visual-emu', 'true');
+      style.setAttribute(overlayAttr.visualEmuStyle, 'true');
       style.textContent = rules.join('\n');
       (document.head || document.documentElement).appendChild(style);
       this.emulationStyle = style;

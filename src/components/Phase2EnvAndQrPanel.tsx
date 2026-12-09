@@ -5,6 +5,7 @@ import { switchEnvironmentUrl } from '../shared/utils/envSwitcher';
 import { generateQrSvg } from '../shared/utils/qrGenerator';
 import { sendBgMessage } from '../shared/messaging/bridge';
 import { updateHubState } from '../shared/storage/hubStorage';
+import { TID } from '../shared/testids';
 
 interface Props {
   state: HubState;
@@ -111,7 +112,7 @@ export const Phase2EnvAndQrPanel: React.FC<Props> = ({
             <button
               key={t.id}
               type="button"
-              data-testid={`env-switch-btn-${t.label.toLowerCase()}`}
+              data-testid={TID.sidepanel.env.switchBtn(t.label)}
               onClick={() => void handleSwitchEnv(t)}
               className="p-2 rounded-lg bg-slate-950 border border-slate-800 hover:border-blue-500 text-left cursor-pointer"
             >
@@ -124,7 +125,7 @@ export const Phase2EnvAndQrPanel: React.FC<Props> = ({
         <form onSubmit={(e) => void handleAddTarget(e)} className="grid grid-cols-5 gap-1.5 pt-1">
           <input
             type="text"
-            data-testid="env-label-input"
+            data-testid={TID.sidepanel.env.labelInput}
             placeholder="UAT"
             value={newLabel}
             onChange={(e) => setNewLabel(e.target.value)}
@@ -132,7 +133,7 @@ export const Phase2EnvAndQrPanel: React.FC<Props> = ({
           />
           <input
             type="text"
-            data-testid="env-url-input"
+            data-testid={TID.sidepanel.env.urlInput}
             placeholder="https://uat.app.com"
             value={newBaseUrl}
             onChange={(e) => setNewBaseUrl(e.target.value)}
@@ -140,7 +141,7 @@ export const Phase2EnvAndQrPanel: React.FC<Props> = ({
           />
           <button
             type="submit"
-            data-testid="env-add-btn"
+            data-testid={TID.sidepanel.env.addBtn}
             className="px-2 py-1.5 rounded bg-blue-600 text-white flex items-center justify-center cursor-pointer"
             title="Add Environment"
           >
@@ -155,7 +156,7 @@ export const Phase2EnvAndQrPanel: React.FC<Props> = ({
           <span className="font-semibold text-slate-100">One-Click Site Reset</span>
           <button
             type="button"
-            data-testid="site-reset-btn"
+            data-testid={TID.sidepanel.env.siteResetBtn}
             disabled={resetting}
             onClick={() => void handleResetSite()}
             className="px-3 py-1.5 rounded-lg bg-rose-600/20 border border-rose-500/40 text-rose-300 hover:bg-rose-600/30 font-medium flex items-center gap-1 cursor-pointer"
@@ -184,7 +185,7 @@ export const Phase2EnvAndQrPanel: React.FC<Props> = ({
         />
         {qrSvg && (
           <div
-            data-testid="qr-svg-container"
+            data-testid={TID.sidepanel.env.qrContainer}
             className="bg-white p-2 rounded-lg w-fit mx-auto"
             dangerouslySetInnerHTML={{ __html: qrSvg }}
           />

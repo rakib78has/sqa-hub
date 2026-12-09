@@ -18,6 +18,7 @@ import type {
 import { sendBgMessage } from '../shared/messaging/bridge';
 import { updateHubState } from '../shared/storage/hubStorage';
 import { computeLineDiff } from '../shared/utils/snapshotDiff';
+import { TID } from '../shared/testids';
 
 interface Props {
   mode: 'phase3-qa' | 'integrations';
@@ -166,7 +167,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             </span>
             <button
               type="button"
-              data-testid="run-seo-audit-btn"
+              data-testid={TID.sidepanel.phase3.runSeoAuditBtn}
               onClick={() => void handleRunSeo()}
               className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer"
             >
@@ -177,7 +178,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             <div data-testid="seo-audit-results" className="space-y-2">
               {seoReport.hasNoIndex && (
                 <div
-                  data-testid="seo-noindex-alert"
+                  data-testid={TID.sidepanel.phase3.seoNoindexAlert}
                   className="p-2 rounded bg-rose-950/50 border border-rose-500 text-rose-200 font-semibold"
                 >
                   CRITICAL: robots &quot;noindex&quot; detected on page!
@@ -211,7 +212,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
           <form onSubmit={(e) => void handleSaveRole(e)} className="flex gap-1.5">
             <input
               type="text"
-              data-testid="role-name-input"
+              data-testid={TID.sidepanel.phase3.roleNameInput}
               placeholder="Role name (e.g. Admin)"
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
@@ -219,7 +220,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             />
             <button
               type="submit"
-              data-testid="role-save-btn"
+              data-testid={TID.sidepanel.phase3.roleSaveBtn}
               className="px-3 py-1.5 rounded bg-blue-600 text-white font-medium cursor-pointer"
             >
               Save Role
@@ -229,7 +230,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             {state.roleSnapshots.map((snap) => (
               <div
                 key={snap.id}
-                data-testid={`role-row-${snap.name}`}
+                data-testid={TID.sidepanel.phase3.roleRow(snap.name)}
                 className="p-2 rounded bg-slate-950 border border-slate-800 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
@@ -241,7 +242,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    data-testid={`role-apply-${snap.name}`}
+                    data-testid={TID.sidepanel.phase3.roleApply(snap.name)}
                     onClick={() => void handleApplyRole(snap)}
                     className="px-2 py-1 rounded bg-emerald-600 text-white cursor-pointer"
                   >
@@ -274,7 +275,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              data-testid="form-draft-save-btn"
+              data-testid={TID.sidepanel.phase3.formDraftSaveBtn}
               onClick={() => void handleSaveDraft()}
               className="py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium cursor-pointer"
             >
@@ -282,7 +283,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             </button>
             <button
               type="button"
-              data-testid="form-draft-restore-btn"
+              data-testid={TID.sidepanel.phase3.formDraftRestoreBtn}
               disabled={!savedDraft}
               onClick={() => void handleRestoreDraft()}
               className="py-1.5 rounded-lg bg-slate-800 border border-slate-700 disabled:opacity-40 cursor-pointer"
@@ -319,7 +320,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
           <div className="grid grid-cols-2 gap-1.5">
             <textarea
               rows={3}
-              data-testid="diff-left-textarea"
+              data-testid={TID.sidepanel.phase3.diffLeft}
               placeholder="Baseline JSON / DOM A"
               value={diffLeft}
               onChange={(e) => setDiffLeft(e.target.value)}
@@ -327,7 +328,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             />
             <textarea
               rows={3}
-              data-testid="diff-right-textarea"
+              data-testid={TID.sidepanel.phase3.diffRight}
               placeholder="Compare JSON / DOM B"
               value={diffRight}
               onChange={(e) => setDiffRight(e.target.value)}
@@ -336,7 +337,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
           </div>
           {diffLines.length > 0 && (
             <div
-              data-testid="snapshot-diff-output"
+              data-testid={TID.sidepanel.phase3.diffOutput}
               className="p-2 rounded bg-slate-950 border border-slate-800 font-mono max-h-[160px] overflow-auto space-y-0.5"
             >
               {diffLines.map((line, i) => (
@@ -418,7 +419,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
           <div className="space-y-1.5">
             <input
               type="text"
-              data-testid="trello-baseurl-input"
+              data-testid={TID.sidepanel.integrations.trelloBaseUrlInput}
               placeholder="Trello API Base URL (https://api.trello.com)"
               value={state.trackerConfig.trello.apiBaseUrl}
               onChange={(e) => patchTrackerProvider('trello', { apiBaseUrl: e.target.value })}
@@ -426,7 +427,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             />
             <input
               type="text"
-              data-testid="trello-key-input"
+              data-testid={TID.sidepanel.integrations.trelloKeyInput}
               placeholder="Trello API Key"
               value={state.trackerConfig.trello.apiKey}
               onChange={(e) => patchTrackerProvider('trello', { apiKey: e.target.value })}
@@ -434,7 +435,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             />
             <input
               type="password"
-              data-testid="trello-token-input"
+              data-testid={TID.sidepanel.integrations.trelloTokenInput}
               placeholder="Trello Token"
               value={state.trackerConfig.trello.token}
               onChange={(e) => patchTrackerProvider('trello', { token: e.target.value })}
@@ -442,7 +443,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
             />
             <input
               type="text"
-              data-testid="trello-listid-input"
+              data-testid={TID.sidepanel.integrations.trelloListIdInput}
               placeholder="Target List ID"
               value={state.trackerConfig.trello.listId}
               onChange={(e) => patchTrackerProvider('trello', { listId: e.target.value })}
@@ -530,7 +531,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
           </span>
           <button
             type="button"
-            data-testid="ai-suggest-bdd-btn"
+            data-testid={TID.sidepanel.integrations.aiSuggestBddBtn}
             onClick={() => void handleGenerateBdd()}
             className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium cursor-pointer"
           >
@@ -571,7 +572,7 @@ export const Phase3SidePanelTabs: React.FC<Props> = ({
 
         {bddOutput && (
           <pre
-            data-testid="ai-bdd-output"
+            data-testid={TID.sidepanel.integrations.aiBddOutput}
             className="p-2.5 rounded-lg bg-slate-950 border border-slate-800 font-mono whitespace-pre-wrap max-h-[180px] overflow-auto"
           >
             {bddOutput}

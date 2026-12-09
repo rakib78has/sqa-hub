@@ -1,5 +1,6 @@
 import type { DesignOverlayConfig } from '../../shared/types/module';
 import { rgbStringToHex } from '../../shared/utils/styleInspector';
+import { overlayAttr } from '../../shared/testids';
 
 export class StyleAndDesignController {
   private shadowRoot: ShadowRoot;
@@ -75,7 +76,7 @@ export class StyleAndDesignController {
 
     if (!this.styleCard) {
       this.styleCard = document.createElement('div');
-      this.styleCard.setAttribute('data-sqa-style-card', 'true');
+      this.styleCard.setAttribute(overlayAttr.styleCard, 'true');
       Object.assign(this.styleCard.style, {
         position: 'fixed',
         bottom: '16px',

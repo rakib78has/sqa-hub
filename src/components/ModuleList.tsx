@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { BUILT_IN_MODULES } from '../shared/registry/builtInModules';
 import type { BuiltInModuleId, HubState, ModuleCategory } from '../shared/types/module';
 import { ToggleSwitch } from './ToggleSwitch';
+import { TID } from '../shared/testids';
 
 interface ModuleListProps {
   state: HubState;
@@ -59,7 +60,7 @@ export const ModuleList: React.FC<ModuleListProps> = ({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          data-testid="module-search-input"
+          data-testid={TID.modules.searchInput}
           placeholder="Search QA modules..."
           className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-700 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
         />
@@ -73,7 +74,7 @@ export const ModuleList: React.FC<ModuleListProps> = ({
             <button
               key={preset.id}
               type="button"
-              data-testid={`preset-btn-${preset.id}`}
+              data-testid={TID.modules.preset(preset.id)}
               onClick={() => onApplyPreset(preset.id)}
               className={`px-2 py-1 text-xs rounded-md border transition-colors cursor-pointer ${
                 active
@@ -128,7 +129,7 @@ export const ModuleList: React.FC<ModuleListProps> = ({
             return (
               <div
                 key={mod.id}
-                data-testid={`module-row-${mod.id}`}
+                data-testid={TID.modules.row(mod.id)}
                 className="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-start justify-between gap-2.5"
               >
                 <div className="min-w-0 flex-1">
@@ -158,7 +159,7 @@ export const ModuleList: React.FC<ModuleListProps> = ({
                   checked={Boolean(cfg?.enabled)}
                   onChange={() => onToggleModule(mod.id)}
                   label={`Toggle ${mod.name}`}
-                  testId={`module-toggle-${mod.id}`}
+                  testId={TID.modules.toggle(mod.id)}
                 />
               </div>
             );

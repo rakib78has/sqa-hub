@@ -19,6 +19,7 @@ import type {
 } from '../shared/types/module';
 import { sendBgMessage } from '../shared/messaging/bridge';
 import { diffRgbaPixels } from '../shared/utils/phase5UiAndData';
+import { TID } from '../shared/testids';
 
 interface Phase5SidePanelTabsProps {
   state: HubState;
@@ -213,7 +214,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            data-testid="pixeldiff-baseline-btn"
+            data-testid={TID.sidepanel.phase5.pixeldiffBaselineBtn}
             onClick={() => void handleCaptureBaseline()}
             className="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium cursor-pointer"
           >
@@ -221,7 +222,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
           </button>
           <button
             type="button"
-            data-testid="pixeldiff-compare-btn"
+            data-testid={TID.sidepanel.phase5.pixeldiffCompareBtn}
             onClick={() => void handleCompareAfter()}
             disabled={!baselineDataUrl}
             className="py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-semibold cursor-pointer"
@@ -238,7 +239,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
                 <img
                   src={baselineDataUrl}
                   alt="Baseline"
-                  data-testid="pixeldiff-baseline-img"
+                  data-testid={TID.sidepanel.phase5.pixeldiffBaselineImg}
                   className="w-full rounded border border-slate-700"
                 />
               </div>
@@ -260,7 +261,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
         {diffStats && (
           <div className="space-y-1.5">
             <div
-              data-testid="pixeldiff-summary"
+              data-testid={TID.sidepanel.phase5.pixeldiffSummary}
               className="p-2 rounded bg-slate-950 border border-slate-800 font-mono flex items-center justify-between"
             >
               <span>Mismatch: {diffStats.mismatchPct}%</span>
@@ -270,7 +271,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
             </div>
             <canvas
               ref={diffCanvasRef}
-              data-testid="pixeldiff-canvas"
+              data-testid={TID.sidepanel.phase5.pixeldiffCanvas}
               className="w-full rounded border border-rose-500/40"
             />
           </div>
@@ -300,7 +301,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
         </div>
         <button
           type="button"
-          data-testid="matrix-generate-btn"
+          data-testid={TID.sidepanel.phase5.matrixGenerateBtn}
           onClick={() => void handleGenerateMatrix()}
           className="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold cursor-pointer"
         >
@@ -311,7 +312,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
           <div className="space-y-2">
             <div className="max-h-36 overflow-y-auto border border-slate-800 rounded bg-slate-950 divide-y divide-slate-800/70">
               {matrixReport.cases.map((tc) => (
-                <div key={tc.id} data-testid="matrix-case-row" className="p-1.5 text-[11px]">
+                <div key={tc.id} data-testid={TID.sidepanel.phase5.matrixCaseRow} className="p-1.5 text-[11px]">
                   <span
                     className={`uppercase font-mono font-bold mr-1.5 ${
                       tc.caseType === 'positive'
@@ -328,7 +329,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
               ))}
             </div>
             <pre
-              data-testid="matrix-playwright-output"
+              data-testid={TID.sidepanel.phase5.matrixPlaywrightOutput}
               className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] max-h-32 overflow-auto whitespace-pre"
             >
               {matrixReport.playwrightSnippet}
@@ -346,7 +347,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            data-testid="i18n-scan-btn"
+            data-testid={TID.sidepanel.phase5.i18nScanBtn}
             onClick={() => void handleRunI18n()}
             className="py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer"
           >
@@ -354,7 +355,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
           </button>
           <button
             type="button"
-            data-testid="kb-audit-btn"
+            data-testid={TID.sidepanel.phase5.kbAuditBtn}
             onClick={() => void handleRunKeyboard()}
             className="py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center justify-center gap-1 cursor-pointer"
           >
@@ -372,7 +373,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
               {i18nReport.issues.map((iss, i) => (
                 <div
                   key={i}
-                  data-testid="i18n-issue-item"
+                  data-testid={TID.sidepanel.phase5.i18nIssueItem}
                   className="p-1.5 rounded bg-slate-950 border border-sky-500/30 font-mono text-[11px] truncate"
                 >
                   [{iss.kind}] {iss.snippet}
@@ -391,7 +392,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
               {kbReport.issues.map((iss, i) => (
                 <div
                   key={i}
-                  data-testid="kb-issue-item"
+                  data-testid={TID.sidepanel.phase5.kbIssueItem}
                   className="p-1.5 rounded bg-slate-950 border border-indigo-500/30 font-mono text-[11px] truncate"
                 >
                   [{iss.kind}] {iss.selector} — {iss.detail}
@@ -411,7 +412,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            data-testid="sec-grade-btn"
+            data-testid={TID.sidepanel.phase5.secGradeBtn}
             onClick={() => void handleRunSecGrade()}
             className="py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold cursor-pointer"
           >
@@ -419,7 +420,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
           </button>
           <button
             type="button"
-            data-testid="idb-audit-btn"
+            data-testid={TID.sidepanel.phase5.idbAuditBtn}
             onClick={() => void handleRunIdbAudit()}
             className="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold flex items-center justify-center gap-1 cursor-pointer"
           >
@@ -433,7 +434,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
             <div className="flex items-center justify-between font-semibold">
               <span>Security Posture</span>
               <span
-                data-testid="sec-grade-badge"
+                data-testid={TID.sidepanel.phase5.secGradeBadge}
                 className={`px-2 py-0.5 rounded font-mono ${
                   secReport.score >= 70
                     ? 'bg-emerald-500/20 text-emerald-300'
@@ -464,7 +465,7 @@ export const Phase5SidePanelTabs: React.FC<Phase5SidePanelTabsProps> = ({
 
         {idbReport && (
           <div
-            data-testid="idb-bloat-result"
+            data-testid={TID.sidepanel.phase5.idbBloatResult}
             className="p-2 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] space-y-1"
           >
             <div className="flex items-center justify-between">

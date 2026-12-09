@@ -1,6 +1,7 @@
 import type { BrokenItem, PageAuditReport } from '../../shared/types/module';
 import { getFocusableElements, runDomA11yAudit } from '../../shared/utils/a11yAudit';
 import { computeCssSelector } from '../../shared/utils/selectorEngine';
+import { overlayAttr } from '../../shared/testids';
 
 export class UiInspectorController {
   private shadowRoot: ShadowRoot;
@@ -36,7 +37,7 @@ export class UiInspectorController {
   private mountGrid(): void {
     this.unmountGrid();
     this.gridLayer = document.createElement('div');
-    this.gridLayer.setAttribute('data-sqa-ruler-grid', 'true');
+    this.gridLayer.setAttribute(overlayAttr.rulerGrid, 'true');
     Object.assign(this.gridLayer.style, {
       position: 'fixed',
       inset: '0',
@@ -48,7 +49,7 @@ export class UiInspectorController {
     });
 
     const badge = document.createElement('div');
-    badge.setAttribute('data-sqa-viewport-badge', 'true');
+    badge.setAttribute(overlayAttr.viewportBadge, 'true');
     Object.assign(badge.style, {
       position: 'fixed',
       top: '12px',
@@ -185,7 +186,7 @@ export class UiInspectorController {
         const rect = el.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         const tabBadge = document.createElement('span');
-        tabBadge.setAttribute('data-sqa-tab-order', String(idx + 1));
+        tabBadge.setAttribute(overlayAttr.tabOrder, String(idx + 1));
         tabBadge.textContent = String(idx + 1);
         Object.assign(tabBadge.style, {
           position: 'fixed',

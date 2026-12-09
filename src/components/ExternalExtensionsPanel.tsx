@@ -3,6 +3,7 @@ import { RefreshCw, Search } from 'lucide-react';
 import type { ExternalExtensionInfo } from '../shared/types/module';
 import { sendBgMessage, type ExternalExtensionsResponse } from '../shared/messaging/bridge';
 import { ToggleSwitch } from './ToggleSwitch';
+import { TID } from '../shared/testids';
 
 interface ExternalExtensionsPanelProps {
   onStatusToast?: (msg: string) => void;
@@ -105,7 +106,7 @@ export const ExternalExtensionsPanel: React.FC<ExternalExtensionsPanelProps> = (
           {filtered.map((ext) => (
             <div
               key={ext.id}
-              data-testid={`ext-row-${ext.id}`}
+              data-testid={TID.extensions.row(ext.id)}
               data-ext-name={ext.name}
               className="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2"
             >
@@ -123,7 +124,7 @@ export const ExternalExtensionsPanel: React.FC<ExternalExtensionsPanelProps> = (
                 disabled={!ext.mayDisable}
                 onChange={() => void handleToggle(ext)}
                 label={`Toggle ${ext.name}`}
-                testId={`ext-toggle-${ext.name}`}
+                testId={TID.extensions.toggle(ext.name)}
               />
             </div>
           ))}
