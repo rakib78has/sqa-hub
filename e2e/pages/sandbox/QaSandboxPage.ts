@@ -192,6 +192,16 @@ export class QaSandboxPage {
     }, ms);
   }
 
+  /** Sets one inline CSS property, as page CSS (or CSS a user may submit) could. */
+  async setStyle(target: Locator, property: string, value: string): Promise<void> {
+    await target.evaluate((el, [p, v]) => (el as HTMLElement).style.setProperty(p, v), [property, value] as const);
+  }
+
+  /** A global of the page's own window, e.g. one an injected event handler would set. */
+  async readGlobal(name: string): Promise<unknown> {
+    return this.page.evaluate((n) => (window as unknown as Record<string, unknown>)[n], name);
+  }
+
   /** Removes an element from the page, as a SPA re-render would. */
   async removeFromPage(target: Locator): Promise<void> {
     await target.evaluate((el) => el.remove());

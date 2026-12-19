@@ -124,6 +124,10 @@ export class ShadowOverlay {
   get styleCard(): Locator {
     return this.find(overlayAttr.styleCard, 'true');
   }
+  /** Images inside the style card: it draws none, so any here came from page data. */
+  get styleCardImages(): Locator {
+    return this.styleCard.locator('img');
+  }
 
   // Recorder / boundaries / phase 4
   get recorderBadge(): Locator {

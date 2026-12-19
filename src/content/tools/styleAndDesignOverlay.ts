@@ -2,6 +2,27 @@ import type { DesignOverlayConfig } from '../../shared/types/module';
 import { rgbStringToHex } from '../../shared/utils/styleInspector';
 import { overlayAttr } from '../../shared/testids';
 
+/** A styled line of the style card. Strings become text nodes, never markup. */
+function cardLine(style: Partial<CSSStyleDeclaration>, ...children: Array<Node | string>): HTMLDivElement {
+  const line = document.createElement('div');
+  Object.assign(line.style, style);
+  line.append(...children);
+  return line;
+}
+
+function colorSwatch(color: string): HTMLSpanElement {
+  const swatch = document.createElement('span');
+  Object.assign(swatch.style, {
+    display: 'inline-block',
+    width: '10px',
+    height: '10px',
+    background: color,
+    border: '1px solid #475569',
+    verticalAlign: 'middle'
+  });
+  return swatch;
+}
+
 export class StyleAndDesignController {
   private shadowRoot: ShadowRoot;
   private styleEnabled = false;
@@ -44,7 +65,7 @@ export class StyleAndDesignController {
       this.shadowRoot.appendChild(this.designLayer);
     }
 
-    this.designLayer.innerHTML = '';
+    this.designLayer.replaceChildren();
     const img = document.createElement('img');
     img.src = cfg.imageDataUrl;
     Object.assign(img.style, {
@@ -93,8 +114,10 @@ export class StyleAndDesignController {
         boxShadow: '0 10px 30px rgba(0,0,0,0.45)',
         zIndex: '2147483647'
       });
-      this.styleCard.innerHTML =
-        '<div style="color:#c084fc;font-weight:700;">Style & Typography Inspector</div><div style="color:#94a3b8;">Hover any element to inspect font, colors & spacing.</div>';
+      this.styleCard.replaceChildren(
+        cardLine({ color: '#c084fc', fontWeight: '700' }, 'Style & Typography Inspector'),
+        cardLine({ color: '#94a3b8' }, 'Hover any element to inspect font, colors & spacing.')
+      );
       this.shadowRoot.appendChild(this.styleCard);
     }
 
@@ -147,13 +170,21 @@ export class StyleAndDesignController {
     const bgHex = rgbStringToHex(cs.backgroundColor);
     const fontFamily = cs.fontFamily.split(',')[0].replace(/['"]/g, '').trim();
 
-    this.styleCard.innerHTML = `
-      <div style="color:#c084fc;font-weight:700;margin-bottom:4px;">&lt;${el.tagName.toLowerCase()}&gt; ${Math.round(rect.width)}x${Math.round(rect.height)}px</div>
-      <div>Font: <span style="color:#f8fafc;">${fontFamily} ${cs.fontSize} / ${cs.lineHeight} (${cs.fontWeight})</span></div>
-      <div>Color: <span style="display:inline-block;width:10px;height:10px;background:${fgHex};border:1px solid #475569;vertical-align:middle;"></span> ${fgHex}</div>
-      <div>Bg: <span style="display:inline-block;width:10px;height:10px;background:${bgHex};border:1px solid #475569;vertical-align:middle;"></span> ${bgHex}</div>
-      <div>Pad: ${cs.padding} | Margin: ${cs.margin}</div>
-    `;
+    // The page's CSS decides these strings, and a font-family name can hold markup such as
+    // "<img src=x onerror=...>": they go in as text, so the card never parses page data as HTML.
+    const font = document.createElement('span');
+    font.style.color = '#f8fafc';
+    font.textContent = `${fontFamily} ${cs.fontSize} / ${cs.lineHeight} (${cs.fontWeight})`;
+    this.styleCard.replaceChildren(
+      cardLine(
+        { color: '#c084fc', fontWeight: '700', marginBottom: '4px' },
+        `<${el.tagName.toLowerCase()}> ${Math.round(rect.width)}x${Math.round(rect.height)}px`
+      ),
+      cardLine({}, 'Font: ', font),
+      cardLine({}, 'Color: ', colorSwatch(fgHex), ` ${fgHex}`),
+      cardLine({}, 'Bg: ', colorSwatch(bgHex), ` ${bgHex}`),
+      cardLine({}, `Pad: ${cs.padding} | Margin: ${cs.margin}`)
+    );
   }
 
   public destroy(): void {

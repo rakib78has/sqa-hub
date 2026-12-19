@@ -117,4 +117,22 @@ test.describe('Phase 2 QA Modules', { tag: '@regression' }, () => {
       expect(md).toContain('Checkout looks solid.');
     });
   });
+
+  test('TC-P2-05: style inspector shows page CSS as text, never as HTML', async ({ sandboxPage, sidePanelPage }) => {
+    // A site that lets users style content but not script it: a font-family name can carry markup.
+    const payload = '<img src=x onerror=window.__sqaStyleXss=1>';
+    const { visualAuto } = sidePanelPage;
+    await sidePanelPage.open();
+    await visualAuto.open();
+    await visualAuto.toggleModule('style-inspector');
+    await sandboxPage.bringToFront();
+
+    const probe = await sandboxPage.appendElement('span', {}, 'Font probe');
+    await sandboxPage.setStyle(probe, 'font-family', `"${payload}", serif`);
+    await probe.hover();
+
+    await expect(sandboxPage.overlay.styleCard).toContainText(payload);
+    await expect(sandboxPage.overlay.styleCardImages).toHaveCount(0);
+    expect(await sandboxPage.readGlobal('__sqaStyleXss')).toBeUndefined();
+  });
 });
