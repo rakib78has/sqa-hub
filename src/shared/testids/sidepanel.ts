@@ -27,6 +27,12 @@ export const sidepanelTid = {
   /** Tools tab */
   tools: {
     autofillBtn: (mode: AutofillMode) => `autofill-${mode}-btn`,
+    /** Shown while Form & Edge-Case Autofill is off for the tab's site. */
+    autofillOffNote: 'autofill-off-note',
+    /** Shown while Broken Link & Image Scanner is off for the tab's site. */
+    assetScanOffNote: 'asset-scan-off-note',
+    /** "Checked N of M links" under the scan results. */
+    auditLinkCoverage: 'audit-link-coverage',
     auditResultsBox: 'audit-results-box',
     auditBrokenCount: 'audit-broken-count',
     auditA11yCount: 'audit-a11y-count',

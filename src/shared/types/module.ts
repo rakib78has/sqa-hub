@@ -715,4 +715,10 @@ export interface PageAuditReport {
   a11yIssues: A11yIssue[];
   focusableCount: number;
   scannedAt: number;
+  /** False when Broken Link & Image Scanner is off for this site: no image or link was checked. */
+  assetScanEnabled: boolean;
+  /** Unique http(s) links on the page. */
+  linksFound: number;
+  /** Links actually requested: at most MAX_LINKS_PER_SCAN. */
+  linksChecked: number;
 }

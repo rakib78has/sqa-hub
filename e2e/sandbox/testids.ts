@@ -26,3 +26,5 @@ export const SANDBOX_TID = {
 } as const;
 
 export const SANDBOX_URL = 'http://127.0.0.1:4173';
+/** The same sandbox under a second hostname, for per-site (domain scope) tests. */
+export const SANDBOX_URL_OTHER_HOST = 'http://localhost:4173';

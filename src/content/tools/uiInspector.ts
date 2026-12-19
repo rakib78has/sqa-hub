@@ -1,7 +1,15 @@
 import type { BrokenItem, PageAuditReport } from '../../shared/types/module';
 import { getFocusableElements, runDomA11yAudit } from '../../shared/utils/a11yAudit';
 import { computeCssSelector } from '../../shared/utils/selectorEngine';
+import { normalizeScanUrl, pickLinksToCheck } from '../../shared/utils/linkScan';
 import { overlayAttr } from '../../shared/testids';
+
+export interface FullAuditOptions {
+  /** Broken Link & Image Scanner is on for this site. Off: no image check and no link request. */
+  assetScan: boolean;
+  /** Requests the links (in the service worker) and returns the broken ones. */
+  checkLinks: (urls: string[]) => Promise<BrokenItem[]>;
+}
 
 export class UiInspectorController {
   private shadowRoot: ShadowRoot;
@@ -83,44 +91,48 @@ export class UiInspectorController {
     }
   }
 
-  public async runFullAudit(
-    checkLinksFn: (urls: string[]) => Promise<BrokenItem[]>
-  ): Promise<PageAuditReport> {
+  public async runFullAudit({ assetScan, checkLinks }: FullAuditOptions): Promise<PageAuditReport> {
     const brokenItems: BrokenItem[] = [];
+    let linksFound = 0;
+    let linksChecked = 0;
 
-    document.querySelectorAll('img').forEach((img) => {
-      if (img.closest('#sqa-hub-shadow-root')) return;
-      const src = img.getAttribute('src') || '';
-      const isBroken = !src || (img.complete && img.naturalWidth === 0);
-      if (isBroken) {
+    if (assetScan) {
+      document.querySelectorAll('img').forEach((img) => {
+        if (img.closest('#sqa-hub-shadow-root')) return;
+        const src = img.getAttribute('src') || '';
+        const isBroken = !src || (img.complete && img.naturalWidth === 0);
+        if (isBroken) {
+          brokenItems.push({
+            kind: 'image',
+            url: img.currentSrc || src || '(empty src)',
+            text: img.getAttribute('alt') || computeCssSelector(img, document),
+            status: 'broken'
+          });
+        }
+      });
+
+      const hrefs: string[] = [];
+      const linkTextMap = new Map<string, string>();
+      document.querySelectorAll('a[href]').forEach((a) => {
+        if (a.closest('#sqa-hub-shadow-root')) return;
+        const href = (a as HTMLAnchorElement).href;
+        hrefs.push(href);
+        const url = normalizeScanUrl(href);
+        if (url && !linkTextMap.has(url)) {
+          linkTextMap.set(url, a.textContent?.trim() || url);
+        }
+      });
+
+      const { unique, toCheck } = pickLinksToCheck(hrefs);
+      linksFound = unique.length;
+      linksChecked = toCheck.length;
+      const brokenLinks = toCheck.length > 0 ? await checkLinks(toCheck) : [];
+      for (const item of brokenLinks) {
         brokenItems.push({
-          kind: 'image',
-          url: img.currentSrc || src || '(empty src)',
-          text: img.getAttribute('alt') || computeCssSelector(img, document),
-          status: 'broken'
+          ...item,
+          text: linkTextMap.get(item.url) || item.url
         });
       }
-    });
-
-    const linkUrls: string[] = [];
-    const linkTextMap = new Map<string, string>();
-    document.querySelectorAll('a[href]').forEach((a) => {
-      if (a.closest('#sqa-hub-shadow-root')) return;
-      const href = (a as HTMLAnchorElement).href;
-      if (/^https?:\/\//i.test(href)) {
-        linkUrls.push(href);
-        if (!linkTextMap.has(href)) {
-          linkTextMap.set(href, a.textContent?.trim() || href);
-        }
-      }
-    });
-
-    const brokenLinks = await checkLinksFn(linkUrls);
-    for (const item of brokenLinks) {
-      brokenItems.push({
-        ...item,
-        text: linkTextMap.get(item.url) || item.url
-      });
     }
 
     const a11yIssues = runDomA11yAudit(document, window);
@@ -133,7 +145,10 @@ export class UiInspectorController {
       brokenItems,
       a11yIssues,
       focusableCount: focusable.length,
-      scannedAt: Date.now()
+      scannedAt: Date.now(),
+      assetScanEnabled: assetScan,
+      linksFound,
+      linksChecked
     };
   }
 

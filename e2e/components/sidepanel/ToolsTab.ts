@@ -10,6 +10,9 @@ export class ToolsTab extends SidePanelTab {
   readonly auditA11yCount: Locator;
   readonly testIdAttributeInput: Locator;
   readonly testIdAttributeError: Locator;
+  readonly autofillOffNote: Locator;
+  readonly assetScanOffNote: Locator;
+  readonly auditLinkCoverage: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -18,6 +21,13 @@ export class ToolsTab extends SidePanelTab {
     this.auditA11yCount = page.getByTestId(TID.sidepanel.tools.auditA11yCount);
     this.testIdAttributeInput = page.getByTestId(TID.sidepanel.tools.testIdAttributeInput);
     this.testIdAttributeError = page.getByTestId(TID.sidepanel.tools.testIdAttributeError);
+    this.autofillOffNote = page.getByTestId(TID.sidepanel.tools.autofillOffNote);
+    this.assetScanOffNote = page.getByTestId(TID.sidepanel.tools.assetScanOffNote);
+    this.auditLinkCoverage = page.getByTestId(TID.sidepanel.tools.auditLinkCoverage);
+  }
+
+  autofillButton(mode: AutofillMode): Locator {
+    return this.page.getByTestId(TID.sidepanel.tools.autofillBtn(mode));
   }
 
   /** Types the attribute getByTestId() should read (Playwright's testIdAttribute). */
@@ -28,10 +38,13 @@ export class ToolsTab extends SidePanelTab {
 
   async autofill(mode: AutofillMode): Promise<void> {
     await this.open();
-    await this.page.getByTestId(TID.sidepanel.tools.autofillBtn(mode)).click();
+    await this.autofillButton(mode).click();
   }
 
-  /** Waits for the audit box, then returns `{ broken, a11y }` counts as numbers. */
+  /**
+   * Waits for the audit box, then returns `{ broken, a11y }` counts as numbers.
+   * `broken` is NaN when Broken Link & Image Scanner was off (the tile says "Off").
+   */
   async readAuditCounts(): Promise<{ broken: number; a11y: number }> {
     await expect(this.auditResultsBox).toBeVisible();
     return {

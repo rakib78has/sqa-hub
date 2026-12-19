@@ -11,7 +11,8 @@ import {
   Trash2,
   Upload
 } from 'lucide-react';
-import { DEFAULT_HUB_STATE } from '../../shared/registry/builtInModules';
+import { DEFAULT_HUB_STATE, isModuleActiveForHost } from '../../shared/registry/builtInModules';
+import { MAX_LINKS_PER_SCAN } from '../../shared/utils/linkScan';
 import type {
   BuiltInModuleId,
   CustomToolRule,
@@ -86,9 +87,24 @@ export const App: React.FC = () => {
   useEffect(() => {
     void getHubState().then(setState);
     const unsub = subscribeHubState(setState);
-    void sendBgMessage<ActiveTabInfoResponse>({ type: 'GET_ACTIVE_TAB_INFO' })
-      .then((info) => info && setActiveTab(info))
-      .catch(() => {});
+    const refreshActiveTab = () => {
+      void sendBgMessage<ActiveTabInfoResponse>({ type: 'GET_ACTIVE_TAB_INFO' })
+        .then((info) => info && setActiveTab(info))
+        .catch(() => {});
+    };
+    refreshActiveTab();
+    // The panel stays open across tabs: follow the tab the tools act on, so per-site
+    // switches (domain scope) and the target tab id match the page in front.
+    const onTabActivated = () => refreshActiveTab();
+    const onTabUpdated = (_tabId: number, change: { url?: string }, tab: chrome.tabs.Tab) => {
+      if (tab.active && change.url) refreshActiveTab();
+    };
+    const onWindowFocus = (windowId: number) => {
+      if (windowId !== chrome.windows.WINDOW_ID_NONE) refreshActiveTab();
+    };
+    chrome.tabs?.onActivated?.addListener(onTabActivated);
+    chrome.tabs?.onUpdated?.addListener(onTabUpdated);
+    chrome.windows?.onFocusChanged?.addListener(onWindowFocus);
     void sendBgMessage<UserScriptsStatusResponse>({ type: 'GET_USER_SCRIPTS_STATUS' })
       .then((st) => st && setUserScriptsStatus(st))
       .catch(() => {});
@@ -102,6 +118,9 @@ export const App: React.FC = () => {
     return () => {
       unsub();
       window.removeEventListener('keydown', onKeyDown);
+      chrome.tabs?.onActivated?.removeListener(onTabActivated);
+      chrome.tabs?.onUpdated?.removeListener(onTabUpdated);
+      chrome.windows?.onFocusChanged?.removeListener(onWindowFocus);
     };
   }, []);
 
@@ -126,6 +145,16 @@ export const App: React.FC = () => {
   } catch {
     hostname = '';
   }
+
+  // The content script enforces these too; here they only grey out the buttons.
+  const autofillOn = isModuleActiveForHost(state.modules['form-autofill'], hostname);
+  const assetScanOn = isModuleActiveForHost(state.modules['broken-scanner'], hostname);
+  const siteLabel = hostname || 'this site';
+  /** Why a module is not running on the tab's site: switched off, or scoped to other domains. */
+  const offReason = (id: BuiltInModuleId) =>
+    state.modules[id]?.enabled
+      ? `Not on for ${siteLabel}: it is limited to other domains. Add this site in Modules.`
+      : 'Off: turn it on above.';
 
   const handleToggleModule = async (id: BuiltInModuleId) => {
     setState(await toggleModuleEnabled(id));
@@ -189,7 +218,9 @@ export const App: React.FC = () => {
       if (report && 'brokenItems' in report && Array.isArray(report.brokenItems)) {
         setAuditReport(report);
         showToast(
-          `Scan done: ${report.brokenItems.length} broken, ${report.a11yIssues.length} a11y issues.`
+          report.assetScanEnabled
+            ? `Scan done: ${report.brokenItems.length} broken, ${report.a11yIssues.length} a11y issues.`
+            : `Scan done: links and images not checked (scanner off), ${report.a11yIssues.length} a11y issues.`
         );
       } else {
         showToast(
@@ -427,36 +458,52 @@ export const App: React.FC = () => {
 
             {/* Form & Edge-Case Autofill */}
             <section className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
-                <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-                Form & Edge-Case Auto-Filler
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                  <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+                  Form & Edge-Case Auto-Filler
+                </div>
+                <ToggleSwitch
+                  checked={Boolean(state.modules['form-autofill']?.enabled)}
+                  onChange={() => void handleToggleModule('form-autofill')}
+                  label="Form & Edge-Case Autofill"
+                  testId={TID.sidepanel.moduleToggle('form-autofill')}
+                />
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   data-testid={TID.sidepanel.tools.autofillBtn('valid')}
+                  disabled={!autofillOn}
                   onClick={() => void handleAutofill('valid')}
-                  className="px-2 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                  className="px-2 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Valid Data
                 </button>
                 <button
                   type="button"
                   data-testid={TID.sidepanel.tools.autofillBtn('bd')}
+                  disabled={!autofillOn}
                   onClick={() => void handleAutofill('bd')}
-                  className="px-2 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                  className="px-2 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   BD Locale
                 </button>
                 <button
                   type="button"
                   data-testid={TID.sidepanel.tools.autofillBtn('edge')}
+                  disabled={!autofillOn}
                   onClick={() => void handleAutofill('edge')}
-                  className="px-2 py-2 rounded-lg text-xs font-medium bg-amber-600/20 border border-amber-500/50 text-amber-300 hover:bg-amber-600/30 cursor-pointer"
+                  className="px-2 py-2 rounded-lg text-xs font-medium bg-amber-600/20 border border-amber-500/50 text-amber-300 hover:bg-amber-600/30 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Edge / XSS
                 </button>
               </div>
+              {!autofillOn && (
+                <p data-testid={TID.sidepanel.tools.autofillOffNote} className="text-[11px] text-slate-500">
+                  {offReason('form-autofill')}
+                </p>
+              )}
             </section>
 
             {/* Broken Link & Accessibility Scan */}
@@ -476,13 +523,27 @@ export const App: React.FC = () => {
                   {scanning ? 'Scanning...' : 'Run Full Scan'}
                 </button>
               </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-300">Check links & images (Broken Link & Image Scanner)</span>
+                <ToggleSwitch
+                  checked={Boolean(state.modules['broken-scanner']?.enabled)}
+                  onChange={() => void handleToggleModule('broken-scanner')}
+                  label="Broken Link & Image Scanner"
+                  testId={TID.sidepanel.moduleToggle('broken-scanner')}
+                />
+              </div>
+              {!assetScanOn && (
+                <p data-testid={TID.sidepanel.tools.assetScanOffNote} className="text-[11px] text-slate-500">
+                  {offReason('broken-scanner')} The scan checks accessibility only and requests no links.
+                </p>
+              )}
 
               {auditReport && (
                 <div data-testid={TID.sidepanel.tools.auditResultsBox} className="space-y-2 text-xs pt-1">
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="p-2 rounded bg-slate-950 border border-slate-800">
                       <div className="font-bold text-rose-400" data-testid={TID.sidepanel.tools.auditBrokenCount}>
-                        {auditReport.brokenItems.length}
+                        {auditReport.assetScanEnabled ? auditReport.brokenItems.length : 'Off'}
                       </div>
                       <div className="text-slate-400">Broken</div>
                     </div>
@@ -497,6 +558,19 @@ export const App: React.FC = () => {
                       <div className="text-slate-400">Tab Stops</div>
                     </div>
                   </div>
+
+                  {auditReport.assetScanEnabled && (
+                    <div data-testid={TID.sidepanel.tools.auditLinkCoverage} className="text-slate-400">
+                      Checked {auditReport.linksChecked} of {auditReport.linksFound} links.
+                      {auditReport.linksFound > auditReport.linksChecked && (
+                        <span className="text-amber-300">
+                          {' '}
+                          Only the first {MAX_LINKS_PER_SCAN} are checked:{' '}
+                          {auditReport.linksFound - auditReport.linksChecked} not checked.
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   {auditReport.brokenItems.map((b, i) => (
                     <div

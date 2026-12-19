@@ -29,6 +29,16 @@ export class ModuleToggleList {
     }
   }
 
+  /** Sidepanel only: limits a module to the site the panel targets ("Scope: Domain (host)"). */
+  async limitToCurrentSite(moduleId: string): Promise<void> {
+    const scope = this.page.getByTestId(TID.modules.scope(moduleId));
+    await expect(scope).toBeVisible();
+    if (!(await scope.textContent())?.includes('Domain')) {
+      await scope.click();
+    }
+    await expect(scope).toContainText('Domain');
+  }
+
   async applyPreset(presetId: PresetId): Promise<void> {
     await this.page.getByTestId(TID.modules.preset(presetId)).click();
   }
