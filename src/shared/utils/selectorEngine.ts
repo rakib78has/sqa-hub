@@ -195,8 +195,26 @@ class Ctx {
     return this._all;
   }
 
-  /** Native query in every root (inside `scope` if given), like Playwright's _queryCSS. */
-  deepQuery(selector: string, scope?: Element): Element[] {
+  /** deepQuery results per scope and selector: the page does not change during one call. */
+  private readonly queries = new Map<Element | undefined, Map<string, readonly Element[]>>();
+  private readonly matchSets = new Map<Element | undefined, Map<string, Set<Element>>>();
+
+  /**
+   * Native query in every root (inside `scope` if given), like Playwright's _queryCSS. Cached:
+   * callers must not change the returned array.
+   */
+  deepQuery(selector: string, scope?: Element): readonly Element[] {
+    let byScope = this.queries.get(scope);
+    if (!byScope) this.queries.set(scope, (byScope = new Map()));
+    let result = byScope.get(selector);
+    if (!result) {
+      result = this.runDeepQuery(selector, scope);
+      byScope.set(selector, result);
+    }
+    return result;
+  }
+
+  private runDeepQuery(selector: string, scope?: Element): Element[] {
     const out: Element[] = [];
     try {
       if (!scope) {
@@ -215,23 +233,38 @@ class Ctx {
     return out.filter((e) => e.id !== OVERLAY_HOST_ID);
   }
 
+  /** deepQuery as a set, for membership tests. */
+  private matchSet(selector: string, scope?: Element): Set<Element> {
+    let byScope = this.matchSets.get(scope);
+    if (!byScope) this.matchSets.set(scope, (byScope = new Map()));
+    let set = byScope.get(selector);
+    if (!set) {
+      set = new Set(this.deepQuery(selector, scope));
+      byScope.set(selector, set);
+    }
+    return set;
+  }
+
   /**
    * Elements matched by a `>`-joined compound list, evaluated the way Playwright does: the last
    * compound is queried in every root, then each `>` steps to parentElementOrShadowHost, so a
    * shadow root's top-level element counts as a child of its host. Matching never climbs to or
    * past `scope` (a chained .locator()).
+   *
+   * A parent is checked by membership in its compound's query result, not with matches(): a
+   * parent here is always inside `scope` and in a root deepQuery searches, so the two agree.
+   * matches() per candidate is O(n²) on long sibling lists, because each `:nth-of-type` match
+   * counts the siblings again; a native query uses the browser's nth-index cache instead.
    */
   playwrightCss(parts: string[], scope?: Element): Element[] {
+    const parentSets: Array<Set<Element> | undefined> = [];
     const matchesParents = (e: Element, i: number): boolean => {
       if (i < 0) return true;
       if (e === scope) return false;
       const parent = parentElementOrShadowHost(e);
       if (!parent || parent === scope) return false;
-      try {
-        if (!parent.matches(parts[i])) return false;
-      } catch {
-        return false;
-      }
+      const set = (parentSets[i] ??= this.matchSet(parts[i], scope));
+      if (!set.has(parent)) return false;
       return matchesParents(parent, i - 1);
     };
     return this.deepQuery(parts[parts.length - 1], scope).filter((e) => matchesParents(e, parts.length - 2));
