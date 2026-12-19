@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { OVERLAY_HOST_ID, overlayAttr } from '@app/shared/testids';
 
 export type LocatorKind = 'playwright' | 'cypress' | 'css' | 'xpath';
@@ -63,6 +63,52 @@ export class ShadowOverlay {
   }
   get testIdMissingBadges(): Locator {
     return this.find(overlayAttr.testIdBadge, 'missing');
+  }
+  /** The green box whose label is this test id. */
+  testIdBadge(testId: string): Locator {
+    return this.testIdPresentBadges.filter({ hasText: new RegExp(`^${testId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
+  }
+
+  /**
+   * Largest horizontal gap, in px, between `target` and the green box labelled `testId`, sampled
+   * every frame for `ms`. Measured in the page so each sample reads both in the same frame.
+   */
+  async maxBadgeLag(testId: string, target: Locator, ms: number): Promise<number> {
+    return target.evaluate(
+      (el, { hostId, badgeAttr, label, duration }) => {
+        const root = document.getElementById(hostId)?.shadowRoot;
+        const badge = Array.from(root?.querySelectorAll<HTMLElement>(`[${badgeAttr}="present"]`) ?? []).find(
+          (b) => b.textContent === label
+        );
+        if (!badge) return Number.POSITIVE_INFINITY;
+        return new Promise<number>((resolve) => {
+          let max = 0;
+          const end = performance.now() + duration;
+          const sample = () => {
+            max = Math.max(max, Math.abs(badge.getBoundingClientRect().left - el.getBoundingClientRect().left));
+            if (performance.now() < end) requestAnimationFrame(sample);
+            else resolve(max);
+          };
+          requestAnimationFrame(sample);
+        });
+      },
+      { hostId: OVERLAY_HOST_ID, badgeAttr: overlayAttr.testIdBadge, label: testId, duration: ms }
+    );
+  }
+
+  /**
+   * Waits until one of `badges` sits exactly over `target` (within 1px), e.g. after a scroll.
+   * `badges` may match many boxes: "missing test-id" boxes all share one label.
+   */
+  async expectBadgeOver(badges: Locator, target: Locator): Promise<void> {
+    const offset = async (badge: Locator): Promise<number> => {
+      const [a, b] = await Promise.all([badge.boundingBox(), target.boundingBox()]);
+      if (!a || !b) return Number.POSITIVE_INFINITY;
+      return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width), Math.abs(a.height - b.height));
+    };
+    await expect
+      .poll(async () => Math.min(Number.POSITIVE_INFINITY, ...(await Promise.all((await badges.all()).map(offset)))))
+      .toBeLessThanOrEqual(1);
   }
 
   // UI inspector

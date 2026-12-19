@@ -37,11 +37,15 @@ export class QaSandboxPage {
   readonly otpCode: Locator;
   readonly visualEmuStyle: Locator;
   readonly colorblindFilter: Locator;
+  /** Div with an inline onclick and no test id ("missing test-id" fixture). */
+  readonly fakeClickableDiv: Locator;
   /** Text node rendered inside the sandbox's open shadow root (#demo-shadow-host). */
   readonly shadowDomText: Locator;
   readonly demoIframe: Locator;
   /** Scrollable box inside the sandbox's open shadow root (#demo-shadow-host). */
   readonly shadowScrollBox: Locator;
+
+  private appendCount = 0;
 
   constructor(public readonly page: Page) {
     this.overlay = new ShadowOverlay(page);
@@ -65,6 +69,7 @@ export class QaSandboxPage {
     this.visualEmuStyle = page.locator(`style[${overlayAttr.visualEmuStyle}="true"]`);
     this.colorblindFilter = page.locator(`filter#${COLORBLIND_FILTER_ID}`);
     this.shadowDomText = page.getByText('Open Shadow DOM Node', { exact: true });
+    this.fakeClickableDiv = page.getByText('Fake Clickable Div', { exact: true });
     this.demoIframe = page.locator('iframe#demo-iframe');
     this.shadowScrollBox = page.getByTestId(S.shadowScrollBox);
   }
@@ -94,6 +99,97 @@ export class QaSandboxPage {
   /** Sets an attribute on an element, e.g. a custom test id the sandbox markup does not have. */
   async setAttribute(target: Locator, name: string, value: string): Promise<void> {
     await target.evaluate((el, [n, v]) => el.setAttribute(n, v), [name, value] as const);
+  }
+
+  /** Adds an element at the end of <body>, as a SPA render would, and returns it. */
+  async appendElement(tag: string, attrs: Record<string, string>, text: string): Promise<Locator> {
+    // A counter, not the clock: two calls in the same millisecond must not share a marker.
+    const marker = `sqa-e2e-${++this.appendCount}`;
+    await this.page.evaluate(
+      ([t, a, txt, m]) => {
+        const el = document.createElement(t);
+        for (const [k, v] of Object.entries(a)) el.setAttribute(k, v);
+        el.setAttribute('data-e2e-marker', m);
+        el.textContent = txt;
+        el.style.cssText = 'display:inline-block;padding:6px 10px;margin:8px;';
+        document.body.appendChild(el);
+      },
+      [tag, attrs, text, marker] as const
+    );
+    return this.page.locator(`[data-e2e-marker="${marker}"]`);
+  }
+
+  /** Makes `target` clickable from the page's own JavaScript (no attribute, no DOM change). */
+  async addClickListener(target: Locator): Promise<void> {
+    await target.evaluate((el) => el.addEventListener('click', () => {}));
+  }
+
+  /** Attaches an open shadow root to `host` holding one button, as a web component would. */
+  async attachShadowButton(host: Locator, label: string): Promise<Locator> {
+    await host.evaluate((el, text) => {
+      const button = document.createElement('button');
+      button.textContent = text;
+      button.style.cssText = 'padding:6px 10px;';
+      el.attachShadow({ mode: 'open' }).appendChild(button);
+    }, label);
+    return host.getByRole('button', { name: label, exact: true });
+  }
+
+  /**
+   * Adds a box holding a button with `testId`, ready to animate `property` with a 1.5s linear
+   * CSS transition. Returns the box and the button.
+   */
+  async appendAnimatedBox(testId: string, property: 'transform' | 'margin-left'): Promise<{ box: Locator; button: Locator }> {
+    const box = await this.appendElement('div', {}, '');
+    await box.evaluate(
+      (el, [id, prop]) => {
+        el.style.cssText = `display:block;width:200px;margin:8px;transition:${prop} 1500ms linear;`;
+        const button = document.createElement('button');
+        button.setAttribute('data-testid', id);
+        button.textContent = id;
+        el.appendChild(button);
+      },
+      [testId, property] as const
+    );
+    await box.scrollIntoViewIfNeeded();
+    return { box, button: box.getByRole('button') };
+  }
+
+  /** Starts the box's transition by moving it 300px to the right. */
+  async startSlide(box: Locator, property: 'transform' | 'margin-left'): Promise<void> {
+    await box.evaluate((el, prop) => {
+      if (prop === 'transform') el.style.transform = 'translateX(300px)';
+      else el.style.marginLeft = '300px';
+    }, property);
+  }
+
+  /** Makes `target` look like a React root or portal container, which delegates every click. */
+  async markAsReactRoot(target: Locator): Promise<void> {
+    await target.evaluate((el) => {
+      Object.assign(el, { _reactListeningE2e: true }); // React's marker: _reactListening<random>
+      el.addEventListener('click', () => {});
+    });
+  }
+
+  /** Adds a click listener that is removed when the returned function aborts its signal. */
+  async addAbortableClickListener(target: Locator): Promise<() => Promise<void>> {
+    await target.evaluate((el) => {
+      const ctrl = new AbortController();
+      (window as unknown as { __sqaAbort?: () => void }).__sqaAbort = () => ctrl.abort();
+      el.addEventListener('click', () => {}, { signal: ctrl.signal });
+    });
+    return () => this.page.evaluate(() => (window as unknown as { __sqaAbort?: () => void }).__sqaAbort?.());
+  }
+
+  /** Starts an endless Web Animation sliding `target` 300px back and forth every `ms`. */
+  async startEndlessSlide(target: Locator, ms: number): Promise<void> {
+    await target.evaluate((el, duration) => {
+      el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(300px)' }], {
+        duration,
+        iterations: Infinity,
+        direction: 'alternate'
+      });
+    }, ms);
   }
 
   /** Removes an element from the page, as a SPA re-render would. */
