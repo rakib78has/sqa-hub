@@ -6,6 +6,7 @@ import type {
   ModuleConfig,
   PresetProfile
 } from '../types/module';
+import { DEFAULT_TEST_ID_ATTRIBUTE } from '../utils/testIdAttribute';
 
 export const BUILT_IN_MODULES: BuiltInModuleMeta[] = [
   {
@@ -680,6 +681,7 @@ export const DEFAULT_HUB_STATE: HubState = {
   headerRules: [],
   customRules: [],
   slowThresholdMs: 1500,
+  testIdAttribute: DEFAULT_TEST_ID_ATTRIBUTE,
   envGroups: DEFAULT_ENV_GROUPS,
   designOverlay: {
     imageDataUrl: '',

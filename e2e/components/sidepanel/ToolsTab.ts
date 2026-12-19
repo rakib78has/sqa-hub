@@ -8,12 +8,22 @@ export class ToolsTab extends SidePanelTab {
   readonly auditResultsBox: Locator;
   readonly auditBrokenCount: Locator;
   readonly auditA11yCount: Locator;
+  readonly testIdAttributeInput: Locator;
+  readonly testIdAttributeError: Locator;
 
   constructor(page: Page) {
     super(page);
     this.auditResultsBox = page.getByTestId(TID.sidepanel.tools.auditResultsBox);
     this.auditBrokenCount = page.getByTestId(TID.sidepanel.tools.auditBrokenCount);
     this.auditA11yCount = page.getByTestId(TID.sidepanel.tools.auditA11yCount);
+    this.testIdAttributeInput = page.getByTestId(TID.sidepanel.tools.testIdAttributeInput);
+    this.testIdAttributeError = page.getByTestId(TID.sidepanel.tools.testIdAttributeError);
+  }
+
+  /** Types the attribute getByTestId() should read (Playwright's testIdAttribute). */
+  async setTestIdAttribute(name: string): Promise<void> {
+    await this.open();
+    await this.testIdAttributeInput.fill(name);
   }
 
   async autofill(mode: AutofillMode): Promise<void> {

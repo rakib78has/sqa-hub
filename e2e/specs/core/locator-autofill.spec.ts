@@ -17,7 +17,7 @@ test.describe('Smart Locator, Test-ID & Form Autofill', { tag: '@regression' }, 
     await test.step('hover shows a unique Playwright locator', async () => {
       await sandboxPage.emailInput.hover();
       await expect(overlay.playwrightText).toContainText("getByTestId('input-email')");
-      await expect(overlay.uniqueBadge).toContainText('1 of 1');
+      await expect(overlay.uniqueBadge).toHaveText('✓ Unique');
       await expect(overlay.locatorFooter).toContainText('Alt+Click');
     });
 

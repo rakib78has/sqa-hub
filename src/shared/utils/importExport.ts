@@ -1,5 +1,6 @@
 import type { ConfigExportBundle, HubState } from '../types/module';
 import { DEFAULT_HUB_STATE } from '../registry/builtInModules';
+import { parseTestIdAttribute } from './testIdAttribute';
 
 export function exportHubBundle(state: HubState): ConfigExportBundle {
   return {
@@ -13,6 +14,7 @@ export function exportHubBundle(state: HubState): ConfigExportBundle {
       headerRules: state.headerRules,
       customRules: state.customRules,
       slowThresholdMs: state.slowThresholdMs,
+      testIdAttribute: state.testIdAttribute,
       envGroups: state.envGroups,
       qaNotesByDomain: state.qaNotesByDomain
     }
@@ -78,6 +80,9 @@ export function parseAndValidateHubBundle(rawJson: string): BundleValidationResu
     }
   }
 
+  // An unusable attribute name is dropped (the current setting stays) rather than failing the import.
+  const importedTestIdAttribute = parseTestIdAttribute(st.testIdAttribute);
+
   const cleanBundle: ConfigExportBundle = {
     schemaVersion: 1,
     app: 'sqa-hub',
@@ -92,6 +97,7 @@ export function parseAndValidateHubBundle(rawJson: string): BundleValidationResu
         typeof st.slowThresholdMs === 'number' && st.slowThresholdMs > 0
           ? st.slowThresholdMs
           : DEFAULT_HUB_STATE.slowThresholdMs,
+      ...(importedTestIdAttribute ? { testIdAttribute: importedTestIdAttribute } : {}),
       ...(Array.isArray(st.envGroups) ? { envGroups: st.envGroups as HubState['envGroups'] } : {}),
       ...(st.qaNotesByDomain && typeof st.qaNotesByDomain === 'object'
         ? { qaNotesByDomain: st.qaNotesByDomain as HubState['qaNotesByDomain'] }

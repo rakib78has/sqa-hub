@@ -49,8 +49,10 @@ describe('Phase 4 SQA Pure Utilities', () => {
           xpath: '//*[@data-testid="input-email"]',
           cypress: "cy.get('[data-testid=\"input-email\"]')",
           tagName: 'input',
-          isUnique: true,
-          matchCount: 1
+          matchCount: 1,
+          counts: { playwright: 1, cypress: 1, css: 1, xpath: 1 },
+          inShadowDom: false,
+          notes: []
         }
       },
       {
@@ -61,8 +63,10 @@ describe('Phase 4 SQA Pure Utilities', () => {
           xpath: '//*[@id=":r0f:"]',
           cypress: "cy.get('#:r0f:')",
           tagName: 'div',
-          isUnique: true,
-          matchCount: 1
+          matchCount: 1,
+          counts: { playwright: 1, cypress: 1, css: 1, xpath: 1 },
+          inShadowDom: false,
+          notes: []
         }
       }
     ];

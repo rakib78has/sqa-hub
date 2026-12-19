@@ -1,5 +1,6 @@
 import type { BuiltInModuleId, HubState } from '../types/module';
 import { DEFAULT_HUB_STATE } from '../registry/builtInModules';
+import { normalizeTestIdAttribute } from '../utils/testIdAttribute';
 
 export const HUB_STORAGE_KEY = 'sqa_hub_state_v1';
 export const SCREENSHOT_SESSION_KEY = 'sqa_hub_pending_screenshot';
@@ -73,6 +74,7 @@ export function mergeWithDefaultHubState(partial: Partial<HubState> | undefined)
       ...(partial.visualEmulation ?? {})
     },
     tempEmailAlias: partial.tempEmailAlias ?? DEFAULT_HUB_STATE.tempEmailAlias,
+    testIdAttribute: normalizeTestIdAttribute(partial.testIdAttribute),
     wsMocks: partial.wsMocks ?? []
   };
 }

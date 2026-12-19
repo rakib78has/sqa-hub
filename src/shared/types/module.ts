@@ -505,6 +505,8 @@ export interface HubState {
   headerRules: HeaderRule[];
   customRules: CustomToolRule[];
   slowThresholdMs: number;
+  /** Attribute page.getByTestId() reads, like Playwright's `testIdAttribute` (default `data-testid`). */
+  testIdAttribute: string;
   // Phase 2
   envGroups: EnvGroup[];
   designOverlay: DesignOverlayConfig;
@@ -648,7 +650,12 @@ export interface ConfigExportBundle {
     Partial<
       Pick<
         HubState,
-        'envGroups' | 'qaNotesByDomain' | 'spoofConfig' | 'chaosConfig' | 'thirdPartyBlockPatterns'
+        | 'envGroups'
+        | 'qaNotesByDomain'
+        | 'spoofConfig'
+        | 'chaosConfig'
+        | 'thirdPartyBlockPatterns'
+        | 'testIdAttribute'
       >
     >;
 }
@@ -664,13 +671,27 @@ export interface ExternalExtensionInfo {
 
 export type FormFillMode = 'valid' | 'bd' | 'edge';
 
+/** How many elements each generated locator matches on the page (null = not applicable). */
+export interface LocatorMatchCounts {
+  playwright: number;
+  cypress: number;
+  css: number;
+  xpath: number | null;
+}
+
 export interface LocatorResult {
   tagName: string;
   playwright: string;
   cypress: string;
   css: string;
   xpath: string;
+  /** CSS selector match count (kept for backward compatibility; see `counts`). */
   matchCount: number;
+  counts: LocatorMatchCounts;
+  /** True when the element lives inside an open shadow root. */
+  inShadowDom: boolean;
+  /** Human-readable caveats (shadow DOM, iframe, non-unique fallback). */
+  notes: string[];
 }
 
 export interface BrokenItem {

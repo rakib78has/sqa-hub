@@ -1,6 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { OVERLAY_HOST_ID, overlayAttr } from '@app/shared/testids';
 
+export type LocatorKind = 'playwright' | 'cypress' | 'css' | 'xpath';
+
 const attr = (name: string, value?: string): string =>
   value === undefined ? `[${name}]` : `[${name}="${value}"]`;
 
@@ -34,6 +36,25 @@ export class ShadowOverlay {
   }
   get locatorUnlockBtn(): Locator {
     return this.find(overlayAttr.locatorUnlock, 'true');
+  }
+  get locatorLockBtn(): Locator {
+    return this.find(overlayAttr.locatorLock, 'true');
+  }
+  get locatorHoverBox(): Locator {
+    return this.find(overlayAttr.locatorBox, 'true');
+  }
+  get locatorNotes(): Locator {
+    return this.find(overlayAttr.locatorNote, 'true');
+  }
+  locatorText(kind: LocatorKind): Locator {
+    return this.find(overlayAttr.locatorText(kind), 'true');
+  }
+  /** Match-count chip; its attribute value is the count ("na" when not applicable). */
+  locatorCount(kind: LocatorKind): Locator {
+    return this.find(overlayAttr.locatorCount(kind));
+  }
+  locatorCopyBtn(kind: LocatorKind): Locator {
+    return this.find(overlayAttr.locatorCopy(kind), 'true');
   }
 
   // Test-ID highlighter

@@ -103,7 +103,12 @@
 
       const shadowHost = document.getElementById('demo-shadow-host');
       const shadowRoot = shadowHost.attachShadow({ mode: 'open' });
-      shadowRoot.innerHTML = '<span style="font-size:12px;">Open Shadow DOM Node</span>';
+      // The scroll box lives inside the shadow root: its scroll events never reach window.
+      shadowRoot.innerHTML =
+        '<span style="font-size:12px;">Open Shadow DOM Node</span>' +
+        '<div data-testid="shadow-scroll-box" style="margin-top:8px;height:60px;width:240px;overflow:auto;border:1px solid #cbd5e1;font-size:12px;">' +
+        Array.from({ length: 12 }, (_, i) => '<p style="margin:4px;">Shadow row ' + (i + 1) + '</p>').join('') +
+        '</div>';
 
       document.getElementById('btn-fetch-profile').addEventListener('click', async () => {
         const res = await fetch('/api/profile');
