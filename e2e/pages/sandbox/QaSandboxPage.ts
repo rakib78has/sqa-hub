@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { ShadowOverlay } from '@e2e/components/overlay/ShadowOverlay';
 import { SANDBOX_TID as S, SANDBOX_URL } from '@e2e/sandbox/testids';
 import { getLocalStorage, setLocalStorage } from '@e2e/utils/storage';
+import { readClipboard } from '@e2e/utils/clipboard';
 import { COLORBLIND_FILTER_ID, overlayAttr } from '@app/shared/testids';
 
 export interface ApiResult {
@@ -36,6 +37,11 @@ export class QaSandboxPage {
   readonly otpCode: Locator;
   readonly visualEmuStyle: Locator;
   readonly colorblindFilter: Locator;
+  /** Text node rendered inside the sandbox's open shadow root (#demo-shadow-host). */
+  readonly shadowDomText: Locator;
+  readonly demoIframe: Locator;
+  /** Scrollable box inside the sandbox's open shadow root (#demo-shadow-host). */
+  readonly shadowScrollBox: Locator;
 
   constructor(public readonly page: Page) {
     this.overlay = new ShadowOverlay(page);
@@ -58,6 +64,42 @@ export class QaSandboxPage {
     this.otpCode = page.getByTestId(S.otpCodeInput);
     this.visualEmuStyle = page.locator(`style[${overlayAttr.visualEmuStyle}="true"]`);
     this.colorblindFilter = page.locator(`filter#${COLORBLIND_FILTER_ID}`);
+    this.shadowDomText = page.getByText('Open Shadow DOM Node', { exact: true });
+    this.demoIframe = page.locator('iframe#demo-iframe');
+    this.shadowScrollBox = page.getByTestId(S.shadowScrollBox);
+  }
+
+  // ── Viewport ──
+  async setViewport(width: number, height: number): Promise<void> {
+    await this.page.setViewportSize({ width, height });
+  }
+
+  async scrollBy(dy: number): Promise<number> {
+    await this.page.mouse.wheel(0, dy);
+    await expect.poll(() => this.page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    return this.page.evaluate(() => window.scrollY);
+  }
+
+  /** A row inside the shadow-root scroll box. */
+  shadowScrollRow(n: number): Locator {
+    return this.shadowScrollBox.getByText(`Shadow row ${n}`, { exact: true });
+  }
+
+  /** Scrolls the shadow-root box by `dy` pixels and waits until it has moved. */
+  async scrollShadowBox(dy: number): Promise<void> {
+    await this.shadowScrollBox.evaluate((el, d) => el.scrollBy(0, d), dy);
+    await expect.poll(() => this.shadowScrollBox.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  }
+
+  /** Sets an attribute on an element, e.g. a custom test id the sandbox markup does not have. */
+  async setAttribute(target: Locator, name: string, value: string): Promise<void> {
+    await target.evaluate((el, [n, v]) => el.setAttribute(n, v), [name, value] as const);
+  }
+
+  /** Removes an element from the page, as a SPA re-render would. */
+  async removeFromPage(target: Locator): Promise<void> {
+    await target.evaluate((el) => el.remove());
+    await expect(target).toHaveCount(0);
   }
 
   // ── Navigation ──
@@ -178,6 +220,10 @@ export class QaSandboxPage {
   /** CSS injected by Visual Emulation. A <style> has no rendered text, so read textContent (use with expect.poll). */
   async visualEmulationCss(): Promise<string> {
     return (await this.visualEmuStyle.textContent()) ?? '';
+  }
+
+  async readClipboard(): Promise<string> {
+    return readClipboard(this.page);
   }
 
   async bodyOutline(): Promise<{ color: string; style: string }> {

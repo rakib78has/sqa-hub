@@ -29,7 +29,9 @@ export const sidepanelTid = {
     autofillBtn: (mode: AutofillMode) => `autofill-${mode}-btn`,
     auditResultsBox: 'audit-results-box',
     auditBrokenCount: 'audit-broken-count',
-    auditA11yCount: 'audit-a11y-count'
+    auditA11yCount: 'audit-a11y-count',
+    testIdAttributeInput: 'testid-attribute-input',
+    testIdAttributeError: 'testid-attribute-error'
   },
 
   /** Env tab (Phase2EnvAndQrPanel) */

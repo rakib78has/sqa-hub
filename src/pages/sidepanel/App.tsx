@@ -33,6 +33,7 @@ import {
   type UserScriptsStatusResponse
 } from '../../shared/messaging/bridge';
 import { exportHubBundle, parseAndValidateHubBundle } from '../../shared/utils/importExport';
+import { DEFAULT_TEST_ID_ATTRIBUTE, parseTestIdAttribute } from '../../shared/utils/testIdAttribute';
 import { ModuleList } from '../../components/ModuleList';
 import { ExternalExtensionsPanel } from '../../components/ExternalExtensionsPanel';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
@@ -73,6 +74,10 @@ export const App: React.FC = () => {
   const [importError, setImportError] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
+  // Test id attribute: the field keeps what is typed; only a usable name is saved.
+  const [testIdAttrDraft, setTestIdAttrDraft] = useState(DEFAULT_TEST_ID_ATTRIBUTE);
+  const testIdAttrInvalid = testIdAttrDraft.trim() !== '' && !parseTestIdAttribute(testIdAttrDraft);
+
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2800);
@@ -99,6 +104,21 @@ export const App: React.FC = () => {
       window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
+
+  // Follow the stored value (first load, another tab, an import) unless the field already says the same.
+  useEffect(() => {
+    setTestIdAttrDraft((draft) =>
+      (parseTestIdAttribute(draft) ?? DEFAULT_TEST_ID_ATTRIBUTE) === state.testIdAttribute ? draft : state.testIdAttribute
+    );
+  }, [state.testIdAttribute]);
+
+  const handleTestIdAttrChange = (value: string) => {
+    setTestIdAttrDraft(value);
+    // Empty means the default; an unusable name is not saved (the field shows an error instead).
+    const next = value.trim() === '' ? DEFAULT_TEST_ID_ATTRIBUTE : parseTestIdAttribute(value);
+    if (!next || next === state.testIdAttribute) return;
+    void updateHubState((prev) => ({ ...prev, testIdAttribute: next })).then(setState);
+  };
 
   let hostname = '';
   try {
@@ -376,6 +396,33 @@ export const App: React.FC = () => {
                   />
                 </div>
               ))}
+              <div className="pt-2 border-t border-slate-800 space-y-1">
+                <label className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-slate-300">Test ID attribute</span>
+                  <input
+                    type="text"
+                    spellCheck={false}
+                    data-testid={TID.sidepanel.tools.testIdAttributeInput}
+                    value={testIdAttrDraft}
+                    placeholder={DEFAULT_TEST_ID_ATTRIBUTE}
+                    aria-invalid={testIdAttrInvalid}
+                    aria-describedby="testid-attribute-help"
+                    onChange={(e) => handleTestIdAttrChange(e.target.value)}
+                    className={`w-40 px-2 py-1 rounded-md bg-slate-950 border font-mono text-xs text-slate-100 focus:outline-none ${
+                      testIdAttrInvalid ? 'border-red-500' : 'border-slate-700 focus:border-blue-500'
+                    }`}
+                  />
+                </label>
+                <p id="testid-attribute-help" className="text-[11px] text-slate-500">
+                  Same as <code>testIdAttribute</code> in playwright.config. Used by getByTestId, the Test-ID
+                  Highlighter and the POM generator.
+                </p>
+                {testIdAttrInvalid && (
+                  <p data-testid={TID.sidepanel.tools.testIdAttributeError} className="text-[11px] text-red-400">
+                    Use letters, digits, - and _ only, starting with a letter or _ (e.g. data-qa). Not saved.
+                  </p>
+                )}
+              </div>
             </section>
 
             {/* Form & Edge-Case Autofill */}

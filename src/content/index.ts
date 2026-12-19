@@ -13,6 +13,7 @@ import { isModuleActiveForHost } from '../shared/registry/builtInModules';
 import { getHubState, subscribeHubState } from '../shared/storage/hubStorage';
 import { sendBgMessage, type SqaHubMessage } from '../shared/messaging/bridge';
 import { auditDocumentSeo } from '../shared/utils/seoAuditor';
+import { setTestIdAttribute } from '../shared/utils/selectorEngine';
 import { LocatorOverlayController } from './tools/locatorOverlay';
 import { fillFormsOnPage } from './tools/formFiller';
 import { UiInspectorController } from './tools/uiInspector';
@@ -112,6 +113,8 @@ function pushMocksToMainWorld(state: HubState): void {
 
 function applyHubStateToPage(state: HubState): void {
   pushMocksToMainWorld(state);
+  // Before the early return below: the POM generator and recorder read it too.
+  setTestIdAttribute(state.testIdAttribute);
 
   const host = window.location.hostname;
   const locatorOn = isModuleActiveForHost(state.modules['locator-inspector'], host);
@@ -176,7 +179,7 @@ function applyHubStateToPage(state: HubState): void {
     );
   }
 
-  locatorCtrl.setState(locatorOn, testIdOn);
+  locatorCtrl.setState(locatorOn, testIdOn, state.testIdAttribute);
   uiCtrl.setRulerGrid(rulerOn);
   uiCtrl.setA11yOverlay(a11yOn);
   styleDesignCtrl.setStyleInspector(styleOn);

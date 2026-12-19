@@ -6,12 +6,19 @@
 export const OVERLAY_HOST_ID = 'sqa-hub-shadow-root';
 
 export const overlayAttr = {
+  locatorBox: 'data-sqa-locator-box',
   locatorCard: 'data-sqa-locator-card',
   locatorUnique: 'data-sqa-locator-unique',
   locatorFooter: 'data-sqa-locator-footer',
+  locatorLock: 'data-sqa-locator-lock',
   locatorUnlock: 'data-sqa-locator-unlock',
+  locatorNote: 'data-sqa-locator-note',
   /** `data-sqa-loc-<kind>` where kind is the lower-cased locator label (playwright, css, ...) */
   locatorText: (kind: string) => `data-sqa-loc-${kind.toLowerCase()}`,
+  /** Match-count chip next to a locator row. */
+  locatorCount: (kind: string) => `data-sqa-loc-count-${kind.toLowerCase()}`,
+  /** Copy button of a locator row. */
+  locatorCopy: (kind: string) => `data-sqa-loc-copy-${kind.toLowerCase()}`,
   testIdLayer: 'data-sqa-testid-layer',
   testIdBadge: 'data-sqa-testid-badge',
   rulerGrid: 'data-sqa-ruler-grid',

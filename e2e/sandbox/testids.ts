@@ -21,7 +21,8 @@ export const SANDBOX_TID = {
   setGaCookieBtn: 'btn-set-ga-cookie',
   wsMockTestBtn: 'btn-ws-mock-test',
   wsMockResult: 'ws-mock-result',
-  injectP5DefectsBtn: 'btn-inject-p5-defects'
+  injectP5DefectsBtn: 'btn-inject-p5-defects',
+  shadowScrollBox: 'shadow-scroll-box'
 } as const;
 
 export const SANDBOX_URL = 'http://127.0.0.1:4173';

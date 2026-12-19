@@ -8,7 +8,8 @@ import type {
 } from '../../shared/types/module';
 import {
   computeCssSelector,
-  generateLocators
+  generateLocatorsBatch,
+  getTestIdAttribute
 } from '../../shared/utils/selectorEngine';
 import {
   generatePomClass,
@@ -86,8 +87,11 @@ export function generatePomFromActivePage(
     document.querySelectorAll('button, input:not([type="hidden"]), select, textarea, a[href]')
   ).filter((el) => !el.closest('#sqa-hub-shadow-root'));
 
-  const fields: PomFieldInput[] = elements.slice(0, 30).map((el, idx) => {
+  const picked = elements.slice(0, 30);
+  const locators = generateLocatorsBatch(picked, document);
+  const fields: PomFieldInput[] = picked.map((el, idx) => {
     const rawName =
+      el.getAttribute(getTestIdAttribute()) ||
       el.getAttribute('data-testid') ||
       el.getAttribute('name') ||
       el.id ||
@@ -95,7 +99,7 @@ export function generatePomFromActivePage(
       `${el.tagName.toLowerCase()}${idx + 1}`;
     return {
       propName: toCamelIdentifier(rawName, idx + 1),
-      locator: generateLocators(el, document)
+      locator: locators[idx]
     };
   });
 

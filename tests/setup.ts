@@ -33,6 +33,13 @@ const mockChrome = {
   }
 };
 
+// jsdom does not implement pseudo-element styles; browsers report `content: none` when unset.
+const realGetComputedStyle = window.getComputedStyle.bind(window);
+window.getComputedStyle = ((elt: Element, pseudoElt?: string | null) =>
+  pseudoElt
+    ? ({ content: 'none', getPropertyValue: () => '' } as unknown as CSSStyleDeclaration)
+    : realGetComputedStyle(elt)) as typeof window.getComputedStyle;
+
 Object.defineProperty(globalThis, 'chrome', {
   value: mockChrome,
   writable: true
