@@ -8,9 +8,12 @@ test.describe('UI, Ruler/Grid & Accessibility Audit', { tag: '@regression' }, ()
     await sidePanelPage.open();
 
     await test.step('broken asset + a11y scan on the sandbox', async () => {
+      // Broken Link & Image Scanner is off by default.
+      await sidePanelPage.tools.setModule('broken-scanner', true);
       const counts = await sidePanelPage.runPageAudit();
       expect(counts.broken).toBeGreaterThanOrEqual(2);
       expect(counts.a11y).toBeGreaterThanOrEqual(3);
+      await expect(sidePanelPage.tools.auditLinkCoverage).toContainText(/Checked [1-9]\d* of [1-9]\d* links/);
     });
 
     await test.step('Ruler/Grid + Tab-Order overlays', async () => {

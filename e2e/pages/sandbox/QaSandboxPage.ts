@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { ShadowOverlay } from '@e2e/components/overlay/ShadowOverlay';
-import { SANDBOX_TID as S, SANDBOX_URL } from '@e2e/sandbox/testids';
+import { SANDBOX_TID as S, SANDBOX_URL, SANDBOX_URL_OTHER_HOST } from '@e2e/sandbox/testids';
 import { getLocalStorage, setLocalStorage } from '@e2e/utils/storage';
 import { readClipboard } from '@e2e/utils/clipboard';
 import { COLORBLIND_FILTER_ID, overlayAttr } from '@app/shared/testids';
@@ -209,13 +209,21 @@ export class QaSandboxPage {
   }
 
   // ── Navigation ──
-  async goto(path = '/'): Promise<void> {
-    await this.page.goto(`${SANDBOX_URL}${path}`);
+  async goto(path = '/', origin = SANDBOX_URL): Promise<void> {
+    await this.page.goto(`${origin}${path}`);
     await expect(this.title).toBeVisible();
   }
 
   async bringToFront(): Promise<void> {
     await this.page.bringToFront();
+  }
+
+  /** Opens the sandbox in a new tab under a second hostname (localhost), in front. */
+  async openOnOtherHost(): Promise<QaSandboxPage> {
+    const other = new QaSandboxPage(await this.page.context().newPage());
+    await other.goto('/', SANDBOX_URL_OTHER_HOST);
+    await other.bringToFront();
+    return other;
   }
 
   async expectUrl(url: string): Promise<void> {

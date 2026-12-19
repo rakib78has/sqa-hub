@@ -221,17 +221,35 @@ chrome.runtime.onMessage.addListener(
       return;
     }
 
+    // The module toggles are checked here, on the page itself, so a domain-scoped toggle
+    // follows the site the tab is on now, whatever the side panel last saw.
     if (msg.type === 'RUN_FORM_AUTOFILL') {
-      const result = fillFormsOnPage(msg.mode);
-      sendResponse({ ok: true, ...result });
-      return;
+      getHubState()
+        .then((state) => {
+          if (!isModuleActiveForHost(state.modules['form-autofill'], window.location.hostname)) {
+            sendResponse({
+              ok: false,
+              error: 'Form & Edge-Case Autofill is off for this site. Turn it on, then retry.'
+            });
+            return;
+          }
+          sendResponse({ ok: true, ...fillFormsOnPage(msg.mode) });
+        })
+        .catch((err) => sendResponse({ ok: false, error: String(err) }));
+      return true;
     }
 
     if (msg.type === 'RUN_PAGE_AUDIT') {
       const shadow = ensureShadowRoot();
       if (!uiCtrl) uiCtrl = new UiInspectorController(shadow);
-      uiCtrl
-        .runFullAudit((urls) => sendBgMessage<BrokenItem[]>({ type: 'CHECK_LINKS_STATUS', urls }))
+      const ctrl = uiCtrl;
+      getHubState()
+        .then((state) =>
+          ctrl.runFullAudit({
+            assetScan: isModuleActiveForHost(state.modules['broken-scanner'], window.location.hostname),
+            checkLinks: (urls) => sendBgMessage<BrokenItem[]>({ type: 'CHECK_LINKS_STATUS', urls })
+          })
+        )
         .then((report) => sendResponse(report))
         .catch((err) => sendResponse({ ok: false, error: String(err) }));
       return true;

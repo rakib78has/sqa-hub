@@ -36,6 +36,7 @@ import {
   updateHubState
 } from '../shared/storage/hubStorage';
 import { isRestrictedUrl, matchesUrlGlob } from '../shared/utils/mockMatcher';
+import { pickLinksToCheck } from '../shared/utils/linkScan';
 import { scanTextForSecrets } from '../shared/utils/secretScanner';
 import {
   auditCookiesSecurity,
@@ -306,9 +307,10 @@ async function syncAllRules(): Promise<void> {
 }
 
 async function checkUrlsStatus(urls: string[]): Promise<BrokenItem[]> {
-  const unique = Array.from(new Set(urls.filter((u) => /^https?:\/\//i.test(u)))).slice(0, 40);
+  // The content script already caps the list; this keeps any other sender to the same limit.
+  const unique = pickLinksToCheck(urls).toCheck;
   const broken: BrokenItem[] = [];
-  const concurrency = 5;
+  const concurrency = 6;
   let idx = 0;
 
   async function worker(): Promise<void> {

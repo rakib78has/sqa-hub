@@ -24,6 +24,29 @@ function pick<T>(items: T[], indexSeed: number): T {
   return items[Math.abs(indexSeed) % items.length];
 }
 
+/** Words of the field hints: `userAge`, `user_age` and "Your age" all give the word `age`. */
+function hintWords(...hints: Array<string | undefined>): Set<string> {
+  const words = new Set<string>();
+  for (const hint of hints) {
+    if (!hint) continue;
+    const spaced = hint.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+    for (const word of spaced.split(/[^a-z0-9]+/)) {
+      if (word) words.add(word);
+    }
+  }
+  return words;
+}
+
+/**
+ * A field that wants a number. `age` must be a whole word: as a substring it is in
+ * message, page, image, language and stage. A textarea never takes a number.
+ */
+function wantsNumber(type: string, hint: string, words: Set<string>, isTextarea: boolean, extra: string[]): boolean {
+  if (type === 'number') return true;
+  if (isTextarea) return false;
+  return words.has('age') || extra.some((key) => hint.includes(key));
+}
+
 export function generateFakeValueForField(
   hints: {
     type?: string;
@@ -37,14 +60,16 @@ export function generateFakeValueForField(
 ): string {
   const type = (hints.type || 'text').toLowerCase();
   const hint = `${hints.name || ''} ${hints.id || ''} ${hints.placeholder || ''}`.toLowerCase();
+  const words = hintWords(hints.name, hints.id, hints.placeholder);
+  const isTextarea = hints.tagName?.toLowerCase() === 'textarea';
 
   if (mode === 'edge') {
     if (type === 'email' || hint.includes('email')) return EDGE_CASE_PAYLOADS.invalidEmail;
-    if (type === 'number' || hint.includes('amount') || hint.includes('qty') || hint.includes('age')) {
+    if (wantsNumber(type, hint, words, isTextarea, ['amount', 'qty'])) {
       return EDGE_CASE_PAYLOADS.negativeNumber;
     }
     if (type === 'password') return '123';
-    if (hints.tagName?.toLowerCase() === 'textarea' || hint.includes('note') || hint.includes('comment')) {
+    if (isTextarea || hint.includes('note') || hint.includes('comment')) {
       return `${EDGE_CASE_PAYLOADS.unicodeBanglaEmoji} ${EDGE_CASE_PAYLOADS.boundary260}`;
     }
     if (hint.includes('search') || hint.includes('query')) return EDGE_CASE_PAYLOADS.sqliProbe;
@@ -71,7 +96,7 @@ export function generateFakeValueForField(
   if (type === 'date') {
     return '2026-12-01';
   }
-  if (type === 'number' || hint.includes('qty') || hint.includes('age') || hint.includes('price')) {
+  if (wantsNumber(type, hint, words, isTextarea, ['qty', 'price'])) {
     return String(10 + (seed % 90));
   }
   if (hint.includes('address') || hint.includes('street') || hint.includes('city')) {
@@ -86,7 +111,7 @@ export function generateFakeValueForField(
   if (hint.includes('name') || hint.includes('user')) {
     return isBd ? pick(BD_NAMES, seed) : `${pick(FIRST_NAMES_GLOBAL, seed)} ${pick(LAST_NAMES_GLOBAL, seed)}`;
   }
-  if (hints.tagName?.toLowerCase() === 'textarea' || hint.includes('note') || hint.includes('desc')) {
+  if (isTextarea || hint.includes('note') || hint.includes('desc')) {
     return isBd
       ? 'ডেলিভারির আগে কল করবেন। SQA test note.'
       : 'Automated SQA test submission note for form verification.';

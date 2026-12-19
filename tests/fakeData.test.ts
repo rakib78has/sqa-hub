@@ -21,4 +21,30 @@ describe('fakeData generator', () => {
     expect(note.length).toBeGreaterThan(260);
     expect(name).toBe(EDGE_CASE_PAYLOADS.xssProbe);
   });
+
+  it('does not read "age" inside message, page, image or language as an age field', () => {
+    const numeric = /^-?\d+$/;
+    for (const mode of ['valid', 'bd', 'edge'] as const) {
+      expect(generateFakeValueForField({ tagName: 'TEXTAREA', name: 'message' }, mode)).not.toMatch(numeric);
+      expect(generateFakeValueForField({ type: 'text', name: 'homepage' }, mode)).not.toMatch(numeric);
+      expect(generateFakeValueForField({ type: 'text', name: 'image' }, mode)).not.toMatch(numeric);
+      expect(generateFakeValueForField({ type: 'text', name: 'language' }, mode)).not.toMatch(numeric);
+    }
+    expect(generateFakeValueForField({ tagName: 'TEXTAREA', name: 'message' }, 'edge').length).toBeGreaterThan(260);
+  });
+
+  it('still treats a whole-word age field as a number', () => {
+    expect(generateFakeValueForField({ type: 'text', name: 'userAge' }, 'valid')).toMatch(/^\d+$/);
+    expect(generateFakeValueForField({ type: 'text', id: 'user_age' }, 'bd')).toMatch(/^\d+$/);
+    expect(generateFakeValueForField({ type: 'text', placeholder: 'Your age' }, 'edge')).toBe(
+      EDGE_CASE_PAYLOADS.negativeNumber
+    );
+  });
+
+  it('never puts a number in a textarea, even one named qty or price', () => {
+    expect(generateFakeValueForField({ tagName: 'TEXTAREA', name: 'price_notes' }, 'valid')).not.toMatch(/^\d+$/);
+    expect(generateFakeValueForField({ tagName: 'TEXTAREA', name: 'qty' }, 'edge')).not.toBe(
+      EDGE_CASE_PAYLOADS.negativeNumber
+    );
+  });
 });

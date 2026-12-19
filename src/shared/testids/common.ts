@@ -6,6 +6,8 @@ export const modulesTid = {
   searchInput: 'module-search-input',
   row: (moduleId: string) => `module-row-${moduleId}`,
   toggle: (moduleId: string) => `module-toggle-${moduleId}`,
+  /** "Scope: Global / Domain (host)" switch, sidepanel only. */
+  scope: (moduleId: string) => `module-scope-${moduleId}`,
   preset: (presetId: string) => `preset-btn-${presetId}`
 } as const;
 

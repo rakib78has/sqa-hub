@@ -56,4 +56,66 @@ test.describe('Smart Locator, Test-ID & Form Autofill', { tag: '@regression' }, 
     expect(edge.email).toContain('invalid-email');
     expect(edge.name).toContain('<script>');
   });
+
+  test('TC-REG-06b: autofill and the link/image scan obey their module switches', async ({
+    sandboxPage,
+    sidePanelPage
+  }) => {
+    const { tools } = sidePanelPage;
+    await sidePanelPage.open();
+    await tools.open();
+
+    await test.step('autofill off: buttons disabled, form left empty', async () => {
+      await tools.setModule('form-autofill', false);
+      await expect(tools.autofillOffNote).toBeVisible();
+      for (const mode of ['valid', 'bd', 'edge'] as const) {
+        await expect(tools.autofillButton(mode)).toBeDisabled();
+      }
+      expect((await sandboxPage.readFormValues()).email).toBe('');
+    });
+
+    await test.step('autofill back on: it fills again', async () => {
+      await tools.setModule('form-autofill', true);
+      await expect(tools.autofillOffNote).toBeHidden();
+      await tools.autofill('valid');
+      await expect.poll(async () => (await sandboxPage.readFormValues()).email).toMatch(/@example\.com$/);
+    });
+
+    await test.step('scanner off: the scan checks accessibility only', async () => {
+      await tools.setModule('broken-scanner', false);
+      await expect(tools.assetScanOffNote).toBeVisible();
+      const counts = await sidePanelPage.runPageAudit();
+      expect(counts.a11y).toBeGreaterThanOrEqual(3);
+      await expect(tools.auditBrokenCount).toHaveText('Off');
+      await expect(tools.auditLinkCoverage).toBeHidden();
+    });
+  });
+
+  test('TC-REG-06c: a domain-scoped autofill follows the tab in front', async ({
+    sandboxPage,
+    sidePanelPage
+  }) => {
+    const { tools, modules } = sidePanelPage;
+    await sidePanelPage.open();
+
+    await test.step('limit autofill to the sandbox host', async () => {
+      await modules.open();
+      await modules.list.limitToCurrentSite('form-autofill');
+      await tools.open();
+      await expect(tools.autofillButton('valid')).toBeEnabled();
+    });
+
+    await test.step('another host in front: buttons disabled, note names that host', async () => {
+      await sandboxPage.openOnOtherHost();
+      await expect(tools.autofillButton('valid')).toBeDisabled();
+      await expect(tools.autofillOffNote).toContainText('Not on for localhost');
+    });
+
+    await test.step('sandbox back in front: enabled again, and it fills that tab', async () => {
+      await sandboxPage.bringToFront();
+      await expect(tools.autofillButton('valid')).toBeEnabled();
+      await tools.autofill('valid');
+      await expect.poll(async () => (await sandboxPage.readFormValues()).email).toMatch(/@example\.com$/);
+    });
+  });
 });

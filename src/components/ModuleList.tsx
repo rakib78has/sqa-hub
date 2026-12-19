@@ -148,6 +148,7 @@ export const ModuleList: React.FC<ModuleListProps> = ({
                   {onToggleScope && currentHostname && (
                     <button
                       type="button"
+                      data-testid={TID.modules.scope(mod.id)}
                       onClick={() => onToggleScope(mod.id, currentHostname)}
                       className="mt-1 text-xs font-mono text-blue-400 hover:underline cursor-pointer"
                     >
