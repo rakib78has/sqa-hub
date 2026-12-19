@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   computeXPath,
   countXPathMatches,
@@ -49,19 +49,46 @@ describe('Review #19: generated code is injection-safe', () => {
 });
 
 describe('Review #9/#13/#18: large pages stay fast', () => {
-  it('handles 3000 repeated cards without quadratic blow-up', () => {
+  /**
+   * Generates the locator of the middle "Buy" button on a page of `cards` repeated cards and
+   * counts the selector calls made meanwhile: matches, closest, querySelector(All), XPath.
+   */
+  const selectorCalls = (cards: number) => {
     document.body.innerHTML = Array.from(
-      { length: 3000 },
+      { length: cards },
       (_, i) => `<div class="card"><h3>Course ${i}</h3><p>Lorem ipsum</p><button>Buy</button></div>`
     ).join('');
-    const start = performance.now();
-    const loc = generateLocators(document.querySelectorAll('button')[1500], document);
-    const elapsed = performance.now() - start;
-    expect(loc.counts.playwright).toBe(1);
-    // jsdom's XPath engine alone takes ~2s here; the old quadratic text filter took 15s+.
-    // Real-browser timing is checked separately against Chromium.
-    expect(elapsed).toBeLessThan(8000);
-  }, 30_000);
+    const target = document.querySelectorAll('button')[cards / 2];
+    const spies = [
+      vi.spyOn(Element.prototype, 'matches'),
+      vi.spyOn(Element.prototype, 'closest'),
+      vi.spyOn(Element.prototype, 'querySelector'),
+      vi.spyOn(Element.prototype, 'querySelectorAll'),
+      vi.spyOn(Document.prototype, 'querySelector'),
+      vi.spyOn(Document.prototype, 'querySelectorAll'),
+      vi.spyOn(DocumentFragment.prototype, 'querySelectorAll'),
+      vi.spyOn(Document.prototype, 'evaluate')
+    ];
+    try {
+      const loc = generateLocators(target, document);
+      return { loc, calls: spies.map((s) => s.mock.calls.length) };
+    } finally {
+      for (const s of spies) s.mockRestore();
+    }
+  };
+
+  it('makes the same number of selector calls however many cards repeat', () => {
+    // A selector call costs up to a pass over the page, and a `:nth-of-type` match counts the
+    // siblings again on every call. Calls per candidate made 12k cards take 0.5s in Chromium.
+    // Counting calls, not timing them, keeps this independent of the machine (jsdom's own
+    // XPath engine is quadratic, so a time limit here measured jsdom and failed on slow CI).
+    const small = selectorCalls(200);
+    const large = selectorCalls(1200);
+    expect(small.loc.playwright).toBe("page.locator('div:nth-of-type(101) > button')");
+    expect(large.loc.playwright).toBe("page.locator('div:nth-of-type(601) > button')");
+    expect(large.loc.counts.playwright).toBe(1);
+    expect(large.calls).toEqual(small.calls);
+  });
 });
 
 describe('Review #1/#16: hidden text is not part of the accessible name', () => {
