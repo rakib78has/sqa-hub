@@ -2,6 +2,7 @@ import { generateLocators } from '../../shared/utils/selectorEngine';
 import { overlayAttr } from '../../shared/testids';
 import type { LocatorResult } from '../../shared/types/module';
 import { DEFAULT_TEST_ID_ATTRIBUTE, normalizeTestIdAttribute } from '../../shared/utils/testIdAttribute';
+import { TestIdHighlighter } from './testIdHighlighter';
 
 const COLOR = {
   live: '#38bdf8',
@@ -78,7 +79,6 @@ function countChip(count: number | null): { text: string; color: string; title: 
 export class LocatorOverlayController {
   private shadowRoot: ShadowRoot;
   private locatorEnabled = false;
-  private testIdEnabled = false;
   private testIdAttribute = DEFAULT_TEST_ID_ATTRIBUTE;
   private locked = false;
   private lastTarget: Element | null = null;
@@ -94,18 +94,18 @@ export class LocatorOverlayController {
 
   private hoverBox: HTMLDivElement | null = null;
   private tooltipCard: HTMLDivElement | null = null;
-  private testIdLayer: HTMLDivElement | null = null;
+  private readonly testIdHighlighter: TestIdHighlighter;
 
   constructor(shadowRoot: ShadowRoot) {
     this.shadowRoot = shadowRoot;
+    this.testIdHighlighter = new TestIdHighlighter(shadowRoot);
   }
 
   public setState(locatorEnabled: boolean, testIdEnabled: boolean, testIdAttribute: string = DEFAULT_TEST_ID_ATTRIBUTE): void {
     const attribute = normalizeTestIdAttribute(testIdAttribute);
     if (this.testIdAttribute !== attribute) {
       this.testIdAttribute = attribute;
-      // The engine already reads the new attribute: redraw what was computed with the old one.
-      if (this.testIdEnabled) this.renderTestIdHighlights();
+      // The engine already reads the new attribute: redo the locators computed with the old one.
       if (this.locatorEnabled && this.lastTarget?.isConnected && !this.targetDetached) {
         this.inspectElement(this.lastTarget);
       }
@@ -120,14 +120,7 @@ export class LocatorOverlayController {
       }
     }
 
-    if (this.testIdEnabled !== testIdEnabled) {
-      this.testIdEnabled = testIdEnabled;
-      if (testIdEnabled) {
-        this.renderTestIdHighlights();
-      } else {
-        this.clearTestIdHighlights();
-      }
-    }
+    this.testIdHighlighter.setState(testIdEnabled, attribute);
   }
 
   private mountLocator(): void {
@@ -485,87 +478,8 @@ export class LocatorOverlayController {
     card.appendChild(footer);
   }
 
-  private renderTestIdHighlights(): void {
-    this.clearTestIdHighlights();
-    this.testIdLayer = document.createElement('div');
-    this.testIdLayer.setAttribute(overlayAttr.testIdLayer, 'true');
-    Object.assign(this.testIdLayer.style, {
-      position: 'fixed',
-      inset: '0',
-      pointerEvents: 'none',
-      zIndex: '2147483644'
-    });
-
-    // The configured attribute first, so its value is the label shown.
-    const attrs = Array.from(new Set([this.testIdAttribute, 'data-testid', 'data-cy', 'data-test']));
-    const hasTestId = (el: Element) => attrs.some((a) => el.hasAttribute(a));
-
-    const withIds = document.querySelectorAll(attrs.map((a) => `[${a}]`).join(', '));
-    withIds.forEach((el) => {
-      if (el.closest('#sqa-hub-shadow-root')) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      const val = attrs.map((a) => el.getAttribute(a)).find(Boolean) ?? '';
-      this.addBadgeBox(rect, '#22c55e', val, 'present');
-    });
-
-    const interactive = document.querySelectorAll('button, a[href], input, select, textarea');
-    interactive.forEach((el) => {
-      if (el.closest('#sqa-hub-shadow-root') || hasTestId(el)) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      this.addBadgeBox(rect, '#f59e0b', 'missing test-id', 'missing');
-    });
-
-    this.shadowRoot.appendChild(this.testIdLayer);
-  }
-
-  private addBadgeBox(
-    rect: DOMRect,
-    color: string,
-    label: string,
-    kind: 'present' | 'missing'
-  ): void {
-    if (!this.testIdLayer) return;
-    const box = document.createElement('div');
-    box.setAttribute(overlayAttr.testIdBadge, kind);
-    Object.assign(box.style, {
-      position: 'fixed',
-      left: `${rect.left}px`,
-      top: `${rect.top}px`,
-      width: `${rect.width}px`,
-      height: `${rect.height}px`,
-      border: `1.5px ${kind === 'present' ? 'solid' : 'dashed'} ${color}`,
-      borderRadius: '3px',
-      boxSizing: 'border-box'
-    });
-
-    const tag = document.createElement('span');
-    tag.textContent = label;
-    Object.assign(tag.style, {
-      position: 'absolute',
-      top: '-16px',
-      left: '0',
-      backgroundColor: color,
-      color: '#0f172a',
-      fontSize: '10px',
-      fontWeight: '700',
-      fontFamily: 'monospace',
-      padding: '1px 4px',
-      borderRadius: '2px',
-      whiteSpace: 'nowrap'
-    });
-    box.appendChild(tag);
-    this.testIdLayer.appendChild(box);
-  }
-
-  private clearTestIdHighlights(): void {
-    this.testIdLayer?.remove();
-    this.testIdLayer = null;
-  }
-
   public destroy(): void {
     this.unmountLocator();
-    this.clearTestIdHighlights();
+    this.testIdHighlighter.destroy();
   }
 }

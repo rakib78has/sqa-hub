@@ -8,6 +8,10 @@ import type {
   SpoofConfig
 } from '../shared/types/module';
 import { findMatchingMock } from '../shared/utils/mockMatcher';
+import { installPageHooks } from './pageHooks';
+
+// First, before the page's own scripts run: the Test-ID Highlighter needs every listener it adds.
+installPageHooks();
 
 const MOCK_CACHE_KEY = '__sqaHubMocks';
 const PHASE3_CACHE_KEY = '__sqaHubPhase3';
